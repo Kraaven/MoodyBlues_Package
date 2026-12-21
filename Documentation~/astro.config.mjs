@@ -13,6 +13,7 @@ export default defineConfig({
       logo: { light: './src/assets/mark-light.svg', dark: './src/assets/mark-dark.svg', alt: '' },
       favicon: '/favicon.svg',
       customCss: ['@fontsource-variable/inter', '@fontsource-variable/space-grotesk', './src/styles/theme.css'],
+      components: { SocialIcons: './src/components/SocialIcons.astro' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Kraaven/MoodyBlues_Package' }],
       editLink: { baseUrl: 'https://github.com/Kraaven/MoodyBlues_Package/edit/main/Documentation~/' },
       plugins: [starlightLinksValidator()],

@@ -35,6 +35,22 @@
     justify-content: space-between;
 }
 
+.mb-brand {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.mb-logo {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    flex-shrink: 0;
+    margin-right: 8px;
+    align-self: center;
+}
+
 .mb-title {
     font-size: 18px;
     -unity-font-style: bold;

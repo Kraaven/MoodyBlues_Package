@@ -16,6 +16,7 @@ namespace MoodyBlues
     /// those templates for real, because the GLB needs them.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
+    [Icon("Packages/com.kraaven.moodyblues/Editor/Icons/MoodyBlues-component.png")]
     public class MoodyBluesRuntimeManager : MonoBehaviour
     {
         public static MoodyBluesRuntimeManager Instance { get; private set; }

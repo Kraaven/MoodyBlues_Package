@@ -338,7 +338,13 @@ namespace MoodyBlues.EditorTools
         {
             var header = new VisualElement();
             header.AddToClassList("mb-header");
-            header.Add(Text("MoodyBlues", "mb-title"));
+            var logo = new Image { image = MoodyBluesIcons.Mark, scaleMode = ScaleMode.ScaleToFit };
+            logo.AddToClassList("mb-logo");
+            var brand = new VisualElement();
+            brand.AddToClassList("mb-brand");
+            brand.Add(logo);
+            brand.Add(Text("MoodyBlues", "mb-title"));
+            header.Add(brand);
 
             var status = new VisualElement();
             status.AddToClassList("mb-status");

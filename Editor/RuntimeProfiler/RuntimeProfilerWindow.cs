@@ -47,9 +47,13 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
         internal static void Open()
         {
             var window = GetWindow<RuntimeProfilerWindow>();
-            window.titleContent = new GUIContent("MoodyBlues Profiler");
             window.minSize = new Vector2(380, 280);
             window.Show();
+        }
+
+        private void OnEnable()
+        {
+            titleContent = new GUIContent("MoodyBlues Profiler", MoodyBluesIcons.Tab);
         }
 
         private void CreateGUI()

@@ -1,8 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Documentation~/src/assets/mark-dark.svg">
+  <img src="Documentation~/src/assets/mark-light.svg" alt="MoodyBlues" width="72">
+</picture>
+
 # MoodyBlues for Unity
 
 MoodyBlues records your Unity play sessions and streams them to the MoodyBlues service. You then scrub through each one as a 3D replay in your browser, with no video, no game build and no Unity needed to watch it.
 
-Documentation: https://kraaven.github.io/MoodyBlues_Package/
+[Try it](https://moodyblues.kraaven.net) · [Documentation](https://kraaven.github.io/MoodyBlues_Package/) · [Get started](https://kraaven.github.io/MoodyBlues_Package/getting-started/)
 
 ## Requirements
 

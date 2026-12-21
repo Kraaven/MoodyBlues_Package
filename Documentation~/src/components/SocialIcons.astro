@@ -1,0 +1,20 @@
+---
+// Starlight renders this in the header's right group and in the mobile menu footer.
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+---
+
+<a class="open-app" href="https://moodyblues.kraaven.net">Open MoodyBlues</a>
+<Default><slot /></Default>
+
+<style>
+  .open-app {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .open-app:hover {
+    color: var(--sl-color-white);
+  }
+</style>
