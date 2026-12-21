@@ -1,0 +1,92 @@
+---
+title: Cameras and look
+description: Fly the free camera, look through your game's cameras, follow an object, and change how the scene is drawn.
+---
+
+import { Aside, Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
+
+Everything about where you look from and how the scene is drawn lives in the **Viewpoint** window. On a phone it is in the **Settings** sheet.
+
+## Free camera
+
+The free camera is yours. Drag to orbit, right-drag or <kbd>Shift</kbd>-drag to pan, scroll to zoom. See [the 3D view](/MoodyBlues_Package/browser/viewer/#move-around-the-3d-view).
+
+| Key | Does |
+|---|---|
+| <kbd>A</kbd> | Frames the whole scene. |
+| <kbd>Shift</kbd>+<kbd>F</kbd> | Frames the selected object. |
+| <kbd>Shift</kbd>+<kbd>V</kbd> | Returns to the free camera from any scene camera. |
+
+Frame commands fly the camera over about two thirds of a second instead of cutting.
+
+## Scene cameras
+
+Every camera in your Unity scene is exported with it. The **Cameras** list in the Viewpoint window shows them, with the one tagged `MainCamera` first and marked **Main**. A camera that is switched off at the playhead is marked *inactive*.
+
+Each camera row has two buttons:
+
+<Tabs>
+  <TabItem label="1st person">
+You see what the camera saw, the way the player saw it during the game. Dragging the view turns it a little away from the recorded direction, up to about 60 degrees sideways and 40 up or down, and it eases back when you let go. The camera's own model is hidden, so you never look out of a gray box.
+
+The **Near clip** slider sets how close an object can be before it is cut off. It matters when the camera sits inside the player's head. **Auto** scales it to the player's height.
+  </TabItem>
+  <TabItem label="Follow">
+You watch the player from outside, and the view keeps up as the player moves. The player is the top-most object above the camera that the recording moves. A camera on something that never moves is followed itself.
+
+**Follow style** picks the angle:
+
+| Style | View |
+|---|---|
+| **Behind** | Chases from behind and above. |
+| **Front** | Side-on, leading where the player is heading, so both the player and the space ahead are in view. |
+
+Drag to move the view around the player and scroll to change the distance. After about two seconds without input, the view eases back to its default angle. Objects that block the view of the player fade out.
+  </TabItem>
+</Tabs>
+
+Click a camera's name to look at it in **Follow**, or press its **1st person** button. Press <kbd>V</kbd> to jump to the next scene camera, and <kbd>P</kbd> to switch the focused camera between 1st person and Follow.
+
+Switching from one camera to another is a smooth glide, not a cut.
+
+<Aside type="tip">
+Scene cameras show up in the 3D view as small frustum outlines, which makes them easy to find. Switch them off with **Camera lines**.
+</Aside>
+
+## Follow the selected object
+
+Select any object and press <kbd>F</kbd>, or press **Follow** on the selection card, to keep the view on it as it moves. Press <kbd>F</kbd> again to stop. Following a selected object takes the place of any scene camera. Choosing a scene camera ends it.
+
+With no recording open, <kbd>F</kbd> frames the selected object instead.
+
+## Field of view
+
+The **Field of view** slider runs from 20 to 90 degrees. A narrow field zooms in and flattens the picture. A wide one shows more of the scene and exaggerates distance. The slider sets the lens of the free camera and of Follow. In 1st person the view uses the scene camera's own lens.
+
+## Look: Game or Studio
+
+**Look** decides how the scene is lit and shaded.
+
+| Look | What you see |
+|---|---|
+| **Game** | The scene as your game drew it: its own sky, light, fog, baked lighting and tone mapping. |
+| **Studio** | A neutral studio light, whatever the scene had. Good for judging shape and materials. |
+
+Game is the default. A scene version that has no lighting data is drawn in Studio, and the window says so.
+
+## Display toggles
+
+| Toggle | Does |
+|---|---|
+| **Grid** | A ground grid for orientation. Key <kbd>G</kbd>. |
+| **Shadows** | Realtime shadows. Turn them off to gain speed. |
+| **Scene lights** | The lights your Unity scene exported. In Game look they are the direct light. In Studio look they are extra. |
+| **Camera lines** | The small frustum drawn at every scene camera. |
+
+These settings are remembered on your device. They change only how the scene is drawn, never the recording. The **Quality** setting next to them has its own page: [performance and quality](/MoodyBlues_Package/browser/performance/).
+
+## On a share link
+
+The owner of a share link chooses the starting camera, the view, the follow style, the field of view and the look, and can lock any of them. Locked controls show a small lock, and their keys do nothing. See [viewer settings for visitors](/MoodyBlues_Package/browser/share-settings/).
+
+<LinkCard title="Performance and quality" description="Keep playback smooth on any device." href="/MoodyBlues_Package/browser/performance/" />

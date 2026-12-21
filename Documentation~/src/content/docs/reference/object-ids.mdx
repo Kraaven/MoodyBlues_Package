@@ -1,0 +1,65 @@
+---
+title: ObjectIDs and scene versions
+description: How the Editor and the running game number the same objects without exchanging a word, and what makes a new scene version.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import SceneTree from '../../../components/SceneTree.astro';
+
+Every object in a recording is known by a 16-bit number, its **ObjectID**. The Editor works the numbers out when it uploads a scene. The game works them out again when it runs, perhaps months later on someone else's headset. They have to match exactly, and nothing checks them against each other object by object.
+
+## The walk
+
+The recorder runs before any other script in the scene. It visits every object depth first, parents before children, in hierarchy order, and hands out numbers from 1.
+
+<SceneTree
+  caption="Objects tagged EditorOnly are not in a build, so they are skipped everywhere."
+  nodes={[
+    { name: 'Main Camera', id: 1, depth: 0 },
+    { name: 'Level', id: 2, depth: 0 },
+    { name: 'Floor', id: 3, depth: 1 },
+    { name: 'Design notes', depth: 1, note: 'EditorOnly' },
+    { name: 'Door', id: 4, depth: 1 },
+    { name: 'Player', id: 5, depth: 0 },
+    { name: 'MoodyBlues', id: 6, depth: 0 },
+    { name: 'PrefabInstanceLibrary', id: 7, depth: 1 },
+    { name: 'MoodyBlues.Empty', id: 8, depth: 2, note: 'built-in template' },
+    { name: 'Rocket', id: 9, depth: 2, note: 'template' },
+    { name: 'Exhaust', id: 10, depth: 3 },
+    { name: 'Rocket(Clone)', id: 11, depth: 0, accent: true, note: 'spawned while playing' },
+    { name: 'Exhaust', id: 12, depth: 1, accent: true },
+  ]}
+/>
+
+Static objects are numbered as well, because anything can be moved by a script. Objects created during play continue the count, a whole hierarchy at a time.
+
+### Rules
+
+- **0 is never an object.** Where a parent is expected, it means the root of the scene.
+- **A number is never reused**, even after its object is destroyed. A number means one thing from start to finish.
+- **There are 65,535.** Past that, further spawns are not recorded. A game that creates and destroys objects without pause should pool them.
+
+## Is this the same scene?
+
+Numbers handed out by position are only right for one exact scene. Add a lamp above the door and every object after it moves up by one. So the scene itself needs an identity, and it has to be one the game can work out without exporting anything.
+
+That identity is a hash made of two halves:
+
+| Half | Covers | Worked out |
+| --- | --- | --- |
+| **Content** | The scene file and every asset it depends on: meshes, materials, textures, shaders, prefabs | In the Editor, and stored in the build |
+| **Structure** | The name, place in the hierarchy, ObjectID and transform of each object | By the game itself, as the scene loads |
+
+Together they give each **scene version** its identity. When a recording starts, the game states which one it is playing, and the recording is tied to it for good. You can change your scene as much as you like: older recordings keep playing on the version they were made in.
+
+| You do this | New version |
+| --- | --- |
+| Move, add, remove or rename an object | Yes |
+| Change a material, texture or mesh the scene uses | Yes |
+| Add a prefab to the library | Yes |
+| Change only a script | No |
+| Move objects from `Awake` or `Start` | No, the recording describes it instead |
+
+<Aside type="tip" title="Why the recorder runs first">
+Taking the numbers and the structure before any other script means a scene that shuffles itself on start is still the same scene. What your scripts do next is part of the recording, not part of the identity.
+</Aside>

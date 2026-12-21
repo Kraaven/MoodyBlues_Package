@@ -1,0 +1,95 @@
+---
+title: Tour of the replay viewer
+description: What is where in the replay viewer, how to move around the 3D view, and what happens when a recording opens.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The replay viewer shows a recording as a live 3D scene. The 3D view fills the screen, and everything else floats over it.
+
+## What is where
+
+| Part | Where | What it is for |
+|---|---|---|
+| **Top bar** | Top left | The scene name, and below it the project and version, or the recording id and capture time. For your own recordings the arrow takes you back to the project page. |
+| **Buttons** | Top right | **Full screen**, and **Share this recording** (or **Copy a link** when no recording is open). Visitors who are not signed in see **Sign in** instead. |
+| **Tool rail** | Right edge | One button per window. Hover a button to see its name and shortcut. |
+| **Dock** | Right, beside the rail | A column that holds windows as tabs. See [windows and docking](/MoodyBlues_Package/browser/windows/). |
+| **Timeline** | Bottom | Play, speed, scrubbing and log marks. Shown when a recording is open. See [timeline and logs](/MoodyBlues_Package/browser/timeline/). |
+| **Selection card** | Bottom left, above the timeline | The selected object, with buttons to follow it and to clear the selection. |
+| **3D view** | Everywhere else | The scene. |
+
+## Move around the 3D view
+
+| | Mouse | Touch screen |
+|---|---|---|
+| Orbit | Drag | One finger |
+| Pan | Right-drag, or <kbd>Shift</kbd> and drag | Two fingers |
+| Zoom | Scroll | Pinch with two fingers |
+| Select an object | Click | Tap |
+| Clear the selection | Click empty space, or press <kbd>Esc</kbd> | Tap empty space |
+
+The orbit stops at the horizon, so the camera never ends up under the scene. Press <kbd>A</kbd> to frame the whole scene again at any time. For cameras that follow the action, see [cameras and look](/MoodyBlues_Package/browser/cameras/).
+
+## Select an object
+
+Click any object to select it. It is marked with an outline, or with a tint where the quality is low, and the selection card shows its name and ObjectID. Objects that are inactive at that moment cannot be clicked.
+
+With an object selected you can:
+
+- press <kbd>Shift</kbd>+<kbd>F</kbd> to frame it, or <kbd>F</kbd> to follow it as it moves;
+- open the **Inspector** to read its position, rotation and scale;
+- press <kbd>C</kbd> to copy its Unity path, ready to find it in the Hierarchy in Unity.
+
+You can also select from the **Hierarchy** window. The owner of a shared link can switch selection off for visitors.
+
+## When a recording opens
+
+The viewer introduces the recording with a short flight instead of dropping you into it:
+
+1. The recording is paused at its start and the whole scene is shown.
+2. After a moment, the camera flies to the opening camera. That is the scene's main camera, or the first scene camera if none is tagged as main.
+3. The recording starts playing.
+
+The whole opening takes about two seconds. Click, scroll or press any key to skip straight to the end of it. A scene with no cameras is framed and starts playing. If your system asks for reduced motion, the flight is skipped.
+
+Open one of your recordings with a time in the address, such as `?t=42`, and it waits paused at that moment instead of playing. The **Replay intro** button in the Viewpoint window plays the opening again from the start.
+
+A visitor who opens a share link first sees a card with a **Play** button, a short guide to the controls, and a progress bar while the scene downloads.
+
+## Phones get a simpler viewer
+
+A phone, or any touch screen that is narrow or short, shows the 3D view, the timeline and a **Settings** button at the top right. Settings opens a sheet with:
+
+- the scene cameras, in 1st person or Follow;
+- the playback speed;
+- Look, Quality and the display switches;
+- the logs, when they are available.
+
+There is no tool rail, no windows and no keyboard. Tablets and laptops get the full viewer.
+
+## Every window
+
+Windows are listed in rail order. Click a name for what each one is for.
+
+| Window | What it shows | Needs a recording |
+|---|---|---|
+| [Recordings](/MoodyBlues_Package/browser/windows/#recordings) | The other recordings of this scene version. | No |
+| [Logs](/MoodyBlues_Package/browser/windows/#logs) | What your game wrote with `MoodyBluesLog`, in step with the timeline. | Yes |
+| [Recording details](/MoodyBlues_Package/browser/windows/#recording-details) | Whether the recording is healthy, and its statistics. | Yes |
+| [Notes](/MoodyBlues_Package/browser/windows/#notes) | Your notes at moments of the recording. | Yes |
+| [Hierarchy](/MoodyBlues_Package/browser/windows/#hierarchy) | Every object in the scene. | No |
+| [Inspector](/MoodyBlues_Package/browser/windows/#inspector) | The selected object's transform and details. | No |
+| [Materials](/MoodyBlues_Package/browser/windows/#materials) | Every material and its properties. | No |
+| [Textures](/MoodyBlues_Package/browser/windows/#textures) | The images the scene uses. | No |
+| [Geometry](/MoodyBlues_Package/browser/windows/#geometry) | Meshes, triangles and draw cost. | No |
+| [Viewpoint](/MoodyBlues_Package/browser/windows/#viewpoint) | Cameras and display settings. | No |
+| [Raw data](/MoodyBlues_Package/browser/windows/#raw-data) | The selection, the recording or the scene file as data. | No |
+| [Debug](/MoodyBlues_Package/browser/windows/#debug) | Frame times and quality in force. | No |
+
+The last rail button, a keyboard, opens the list of [keyboard shortcuts](/MoodyBlues_Package/browser/shortcuts/). Press <kbd>?</kbd> for the same list.
+
+<CardGrid>
+  <LinkCard title="Windows and docking" description="Open, move, dock and resize the tool windows." href="/MoodyBlues_Package/browser/windows/" />
+  <LinkCard title="Timeline and logs" description="Play, scrub and jump to the moment you care about." href="/MoodyBlues_Package/browser/timeline/" />
+</CardGrid>

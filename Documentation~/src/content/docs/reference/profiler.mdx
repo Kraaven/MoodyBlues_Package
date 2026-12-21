@@ -1,0 +1,30 @@
+---
+title: How the profiler works
+description: How the Runtime Profiler finds changes that the recorder missed.
+---
+
+import { Aside, LinkCard } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+
+The recorder knows what it was told. The [Runtime Profiler](/MoodyBlues_Package/guides/runtime-profiler/) checks whether that is the truth. Once per frame, after the capture tick, it compares the live scene with the scene the recorder believes in. Every difference is something your replay would get wrong.
+
+<Flow
+  stages={[
+    { title: 'Hierarchy', text: 'Is there an object the recorder has not heard of? Is one gone, or under another parent?' },
+    { title: 'Active state', text: 'Is each tracked object on or off, as last reported?' },
+    { title: 'Movement', text: 'Is each object where the viewer will draw it? Does anything untracked move?' },
+    { title: 'Finding', text: 'Repeats of one cause become one row, with a suggested fix.', accent: true },
+  ]}
+/>
+
+## Staying cheap
+
+Walking the whole hierarchy every frame would be slow, so it is only walked where something is off. Unity keeps a count of the objects beneath each root. The hooks announce every spawn and destroy, so the profiler knows what each count should be. It only looks inside a root whose count is wrong. The window shows what the profiler itself costs per frame.
+
+## It never repairs
+
+The profiler could tell the recorder about an object it found. It does not, on purpose: it only runs in the Editor, so your Editor recordings would look right while recordings from your builds had the same hole. It reports the cause, and the fix is one that works in both.
+
+<Aside>One case escapes it. If an object is created and another destroyed under the same root in the same frame, both without hooks, the count comes out right and the new object is not noticed.</Aside>
+
+<LinkCard title="Use the Runtime Profiler" description="The window, what each row means and how to fix it." href="/MoodyBlues_Package/guides/runtime-profiler/" />

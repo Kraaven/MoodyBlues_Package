@@ -1,0 +1,65 @@
+---
+title: Scene settings
+description: Create a scene settings asset to change how a scene records, and size the ranges to your world.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A scene records well with no settings at all. Create a scene settings asset only when a scene needs something different: a larger world, manual recording control, or recording switched off.
+
+## Create and assign the asset
+
+<Steps>
+
+1. In the Project window, choose **Assets > Create > MoodyBlues > Scene Config**. This creates a `MoodyBluesClientConfig` asset.
+2. Select the object that has the `MoodyBluesSessionManager` component. Drag the asset into its **Config** field.
+3. Change the values you need in the Inspector. Save the scene.
+
+</Steps>
+
+Without an asset, MoodyBlues uses the defaults in the table below. You can give several scenes the same asset.
+
+## Settings
+
+| Setting | Default | Change it when |
+|---|---|---|
+| **Recording Enabled** | On | You want a build that never records and never contacts MoodyBlues |
+| **Recording Mode** | Start Recording on Load | You want to start and stop recordings yourself, as on Quest and mobile. See [recording from code](/MoodyBlues_Package/guides/recording-control/) |
+| **Message Size** | 8 KB | You record many objects. 32 KB or 128 KB send fewer, larger messages, but data can wait on the device for up to 5 seconds |
+| **Export Scene On Build** | On | You prefer to upload scenes by hand. Turning it off shows a warning. See [scene export](/MoodyBlues_Package/guides/scene-export/) |
+| **Position Range** | 500 | Objects can be further than 500 units from their parent |
+| **Scale Min** | −1 | Objects scale below −1. Negative scales are for mirrored objects |
+| **Scale Max** | 10 | Objects scale above 10 |
+| **Delta Position Range** | 1.5 | Objects move faster than 60 units per second |
+| **Delta Rotation Component Range** | 0.25 | Objects turn faster than about 1,150° per second |
+| **Delta Single Axis Angle Range** | 2 | Objects spin around one axis faster than 80° per second |
+| **Delta Scale Range** | 1 | Scale changes by more than 1 between two samples |
+
+The **Capture Hz** setting is on the `MoodyBluesSessionManager` itself. It is the sampling rate, from 1 to 120, and defaults to 40. At a lower frame rate, MoodyBlues samples once per frame.
+
+The ranges are hidden under the **Quantization Ranges** foldout. **Reset to defaults** restores them.
+
+## How the ranges work
+
+MoodyBlues stores each position, rotation and scale in a small number of bits. A range says what span of values those bits cover. A smaller range gives finer detail. A larger range reaches further.
+
+There are two kinds of range:
+
+- **Absolute ranges** (Position Range, Scale Min and Scale Max) must contain every value your objects take. Positions are measured from the object's parent. A value outside the range cannot be recorded correctly and appears as a hard clamp in **Recording details**.
+- **Delta ranges** cover how far a value changes between two samples, 40 times a second by default. A change beyond a delta range is recorded correctly. It costs a few extra bytes, and the Runtime Profiler suggests widening the range.
+
+### Example: a large world
+
+A flight game has a plane that flies 4,000 units from the origin. The default Position Range is 500, so the plane cannot be recorded past 500.
+
+Set **Position Range** to 5000. That covers the plane. The detail of a position drops from about 1.5 cm to about 15 cm. A range of 5000 spreads 65,536 steps across 10,000 units, so one step is about 0.15 units.
+
+If the plane flies at 300 units per second, each sample moves it 7.5 units at 40 Hz. The default **Delta Position Range** of 1.5 allows 60 units per second, so every sample costs extra bytes. Raise it to 8 to save them.
+
+<Aside type="tip">
+Positions are measured from the parent. A child that stays near its parent needs only a small range, even when the parent is far from the origin.
+</Aside>
+
+### Limits on the values
+
+Ranges are rounded to about three significant digits and cannot exceed 65,504. Zero or negative ranges are reset to their defaults. **Delta Rotation Component Range** is at most 1, and **Delta Single Axis Angle Range** at most 180°.

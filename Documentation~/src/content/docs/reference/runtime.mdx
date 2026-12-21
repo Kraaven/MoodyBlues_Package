@@ -1,0 +1,99 @@
+---
+title: The runtime
+description: What the recorder does in every frame, how it decides what to send, and how it copes with a bad connection.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+
+The recorder has to watch every object in the scene, 40 times a second, inside a game that needs its frame time for itself. This page follows a recording from the first frame to the last.
+
+## Two ways to notice a change
+
+**Movement is polled.** Anything can move an object: physics, animation, a script, a parent. No hook could catch them all, so the recorder looks.
+
+**Everything else is reported.** Spawns, destroys, visibility, parents and logs come from [hooks](/MoodyBlues_Package/reference/object-hooks/) and are written the moment they happen, between ticks if need be.
+
+<Flow
+  caption="One capture tick. It runs after your scripts' LateUpdate, so it sees where things ended up."
+  stages={[
+    { title: 'Read', text: 'Every tracked transform is read by worker threads in a Burst-compiled job.' },
+    { title: 'Compare', text: 'The same job compares each with what was last sent and marks what changed.' },
+    { title: 'Encode', text: 'Changed objects get the smallest event that covers the change.' },
+    { title: 'Queue', text: 'Events go into a fixed memory buffer. The network empties it on its own time.', accent: true },
+  ]}
+/>
+
+## What counts as a change
+
+Comparing floating-point numbers exactly would send noise: a body at rest under physics is never perfectly still. Ignoring anything below a threshold would lose slow movement.
+
+The recorder asks a different question: **would the viewer see a difference?** It works out the event it would send. If every field rounds to zero, nothing is sent, and the reference stays where it was.
+
+So a very slow door is not lost. Its movement builds up against the last value sent until it is worth one step, and then one step goes out. When it stops, it is silent.
+
+## Why it does not drift
+
+Sending differences is cheap but dangerous. Every difference is rounded, and thousands of roundings add up.
+
+The recorder avoids this by never measuring from the true position. It decodes its own bytes, exactly as the viewer will, and measures the next change from *that*:
+
+| Tick | True position | Sent | Viewer has |
+| --- | --- | --- | --- |
+| 1 | 0.1000 | +0.0997 | 0.0997 |
+| 2 | 0.2000 | +0.0997 | 0.1994 |
+| 3 | 0.3000 | **+0.1012** | 0.3006 |
+
+By the third tick the viewer had fallen behind by more than half a step, so the third event carries one step more.
+
+Every event corrects the rounding of the ones before it. The error after an hour is the same as after a second: at most one step of the format, which at the default settings is about 1.5 mm sideways and 3 mm up and down.
+
+## Small events, and when they are not enough
+
+A difference has to fit a small range to be small. Usually it does. When something teleports, the recorder does not cut the value short: cutting a difference would leave the object in the wrong place from then on. It sends the full value instead.
+
+| Situation | What is sent |
+| --- | --- |
+| Ordinary movement | A difference |
+| Too large for a difference | The full value |
+| Moved while it was hidden | The full value, when it is shown again |
+| Something was lost on the way | The full value of every object |
+| Beyond the widest range | The nearest possible value, counted as a **hard clamp** in the recording's details |
+
+Rotation has a finer choice. A turn around one axis fits in 2 bytes, any other in 3. The recorder encodes both, decodes both, and keeps the more accurate, choosing the smaller on a tie.
+
+## Starting in the middle
+
+A recording can start at any time, and the scene may look nothing like the one you uploaded: enemies spawned, doors open, half the level destroyed.
+
+The first thing in every recording is therefore a **snapshot** of what is different from the scene as saved. The order matters:
+
+<Steps>
+
+1. **Spawns**, so that everything that exists can be referred to.
+2. **New parents**, so that a survivor has left before its old parent goes.
+3. **Destroys**, which take everything beneath them along.
+4. **Movement**, for objects that are not where the scene had them.
+5. **Visibility.**
+
+</Steps>
+
+If nothing has changed, the snapshot is a single timestamp. This is also what lets you make several recordings in one run of a scene.
+
+## When the network misbehaves
+
+Events wait in a buffer that is allocated once, at least 1 MB, and written over and over. The game never waits for the network during normal play.
+
+| What happens | What the recorder does |
+| --- | --- |
+| The connection is slow | Events wait in the buffer |
+| The buffer fills up | Events are dropped and counted, and every object's full state is sent when there is room |
+| The connection drops | It tries again for 60 seconds, then sends the full state and carries on in the same recording |
+| The game is paused | A sign of life goes out every 5 seconds of real time |
+| The game crashes | Everything that had arrived is kept, and the recording is marked as not ended cleanly |
+
+<Aside title="Repairing without asking">
+The stream only goes one way: the game never learns which events arrived. After any doubt it restates everything that could be wrong, in an order where hearing something twice does no harm.
+</Aside>
+
+The bytes themselves are described in [Binary protocol](/MoodyBlues_Package/reference/protocol/).

@@ -1,0 +1,166 @@
+---
+title: Troubleshooting
+description: Find your symptom, see why it happens and what to do.
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+## Start with the Runtime Profiler
+
+If a replay is missing an object, shows one in the wrong place, or does not match the game, play the scene with **MoodyBlues > Runtime Profiler** open. It names each problem it finds and the fix.
+
+<LinkCard title="Runtime Profiler" description="See what the recorder catches and misses while you play." href="/MoodyBlues_Package/guides/runtime-profiler/" />
+
+## Connecting
+
+<details>
+<summary>A key does not work, or Test Connection fails</summary>
+
+Check that you pasted the whole key and that it is the right kind: the record key starts with `mbr_` and the upload key with `mbu_`. A key stops working when you rotate it, so copy the current one from your project's **Settings** in MoodyBlues. Check that the computer is online.
+
+If **Recording is paused** shows under **Recording and usage** in the project's settings, choose **Resume recording**. A paused project refuses new recordings.
+</details>
+
+<details>
+<summary>The keys belong to different projects, or point to different servers</summary>
+
+Copy both keys from the same project's **Settings** page. MoodyBlues > Settings names the project each key belongs to.
+</details>
+
+<details>
+<summary>Unity says it cannot install UnityGLTF</summary>
+
+UnityGLTF installs from GitHub with Git. Check that Git is installed and on your PATH, and that you are online. Then choose **MoodyBlues > Install UnityGLTF**.
+</details>
+
+<details>
+<summary>Nothing is recorded when I press Play</summary>
+
+Check these in order:
+
+1. **MoodyBlues > Settings** shows the record key as working.
+2. The scene has a recorder. Choose **MoodyBlues > Set Up This Scene**.
+3. **Recording Enabled** is on in the scene's [scene settings](/MoodyBlues_Package/guides/scene-settings/), if the scene has one.
+4. The recording mode is **Start Recording on Load**, or your code calls `StartRecording`. See [recording from code](/MoodyBlues_Package/guides/recording-control/).
+5. Your project is not paused and your account is under its limits. **Recording and usage** in the project's settings shows them.
+</details>
+
+<details>
+<summary>A build does not record</summary>
+
+Builds carry the record key that was set when you made the build. Add the key under **MoodyBlues > Settings** and build again. A build made without a key warns about it in the Console. WebGL builds cannot record.
+</details>
+
+## Recordings
+
+<details>
+<summary>A recording never appears</summary>
+
+Open the setup page with **Continue setup** on the project page to see how far things got. If Unity is connected but nothing arrives, check that recording is not paused and that your account is not at a limit: recordings per day, live recordings, or storage. **Recording and usage** in the project's settings shows each one.
+</details>
+
+<details>
+<summary>The recording says "Waiting for scene"</summary>
+
+It was recorded in a version of the scene that was never uploaded. Upload that version with **MoodyBlues > Export This Scene**, and the replay is built automatically. See [scene export](/MoodyBlues_Package/guides/scene-export/).
+</details>
+
+<details>
+<summary>The recording did not end cleanly</summary>
+
+The game stopped streaming without ending the recording, because of a crash, a kill or a lost connection. Everything up to that point is there. The end may be missing.
+</details>
+
+<details>
+<summary>The recording stops when the app goes to the background</summary>
+
+The system can end an app that moves to the background. In **Custom Recording Control** mode, call `StopRecording` from `OnApplicationPause(true)`. See [recording from code](/MoodyBlues_Package/guides/recording-control/).
+</details>
+
+<details>
+<summary>The log has no entries</summary>
+
+Only `MoodyBluesLog` calls appear. `Debug.Log` is not forwarded. See [logs](/MoodyBlues_Package/guides/logs/).
+</details>
+
+## Replays
+
+<details>
+<summary>The replay could not be built</summary>
+
+Open the recording. The message says why. Choose **Rebuild replay** to try again. If it keeps failing, send the recording's short id, such as #3f9c2a, to [support.moody.blues@gmail.com](mailto:support.moody.blues@gmail.com).
+</details>
+
+<details>
+<summary>An object is missing from the replay</summary>
+
+The object was most likely spawned from a prefab that is not in the [prefab library](/MoodyBlues_Package/guides/prefab-library/), or by code that MoodyBlues cannot see. See [recording objects](/MoodyBlues_Package/guides/recording-objects/) and [limits](/MoodyBlues_Package/limits/).
+</details>
+
+<details>
+<summary>Objects are in the wrong place</summary>
+
+**Recording details** counts **hard clamps**: moments when an object was outside the recorded range. Raise the ranges in your [scene settings](/MoodyBlues_Package/guides/scene-settings/) and record again.
+</details>
+
+<details>
+<summary>A character does not animate</summary>
+
+The model was imported with **Optimize Game Objects**, so it has no bones to record. Turn it off on the model's Rig tab. **MoodyBlues > Validate Scenes** lists these models.
+</details>
+
+<details>
+<summary>The replay looks different from the game</summary>
+
+The scene may have changed since you uploaded it. Save the scene and choose **MoodyBlues > Export This Scene**. **MoodyBlues > Validate Scenes** lists other causes, such as renderers whose material count differs from their submesh count.
+</details>
+
+<details>
+<summary>The 3D view is not available</summary>
+
+The browser could not create a WebGL context. Turn on hardware acceleration, or try another browser. The windows and lists keep working.
+</details>
+
+## Sharing
+
+<details>
+<summary>A share link says it is not available</summary>
+
+The owner made the recording private, reset the link, or deleted the recording, or the address is incomplete. A link can also expire. Ask for a new link.
+</details>
+
+<details>
+<summary>An embedded replay says embedding is turned off</summary>
+
+Open **Share this recording** and switch on **Allow embedding**. The embed code appears beneath it. See [sharing](/MoodyBlues_Package/browser/sharing/).
+</details>
+
+<details>
+<summary>Visitors cannot see my notes</summary>
+
+Open **Share this recording** and switch on **Include notes**. See [share settings](/MoodyBlues_Package/browser/share-settings/).
+</details>
+
+## Account
+
+<details>
+<summary>I cannot sign up</summary>
+
+If sign-up is open, use [Sign up](https://moodyblues.kraaven.net/register). If it says sign-up is by invitation, write to [support.moody.blues@gmail.com](mailto:support.moody.blues@gmail.com) to ask for an invite. Then use the link in the email, or open the [invitation page](https://moodyblues.kraaven.net/invite) and enter the code from it.
+</details>
+
+<details>
+<summary>The data export does not start</summary>
+
+If a tab opens with an error, another export is being prepared. Wait a few minutes and try again from the Account page.
+</details>
+
+<details>
+<summary>I leaked a key</summary>
+
+Rotate it in your project's **Settings** under **Unity keys**. See [keys](/MoodyBlues_Package/guides/keys/#if-a-key-leaks).
+</details>
+
+## Contact support
+
+Write to [support.moody.blues@gmail.com](mailto:support.moody.blues@gmail.com). Include the recording's short id if there is one, and what the Console shows.

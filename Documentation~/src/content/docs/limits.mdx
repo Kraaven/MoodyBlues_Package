@@ -1,0 +1,85 @@
+---
+title: Requirements and limits
+description: What MoodyBlues needs, what a recording cannot capture, and what to do about each case.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## Requirements
+
+| Requirement | Detail |
+|---|---|
+| Unity | 6.6 (6000.6) or newer |
+| Git | Installed on your computer, so Unity can install the package from a git URL |
+| UnityGLTF | Installed with the package, after a prompt, to export scenes |
+| Account | A MoodyBlues account and a project |
+| Platforms | The Editor, and builds for every platform except WebGL. WebGL builds cannot record |
+
+## What is not recorded
+
+Most gaps have a direct fix. The Runtime Profiler lists every case it detects while you play, with the fix beside it.
+
+### Objects
+
+| What you do | What happens | What to do instead |
+|---|---|---|
+| Spawn a prefab that is not in the [prefab library](/MoodyBlues_Package/guides/prefab-library/) | The object is missing from the replay | Reference the prefab from a serialized field, or add it under **Always include** |
+| Clone an ordinary scene object | The clone is missing from the replay | Spawn a library prefab instead |
+| Call `new GameObject` or `GameObject.CreatePrimitive` | An empty object appears. It moves and carries children, but has no mesh, so a primitive is invisible | Spawn a library prefab with the mesh you want |
+| Call `GameObject.InstantiateGameObjects` | Nothing is recorded | Spawn a library prefab with `Instantiate` |
+| Add or remove children of a clone while it is being created, for example in `Awake` | Only the clone's root is tracked | Put the children in the prefab, or spawn them as separate prefabs |
+| Create objects in code that cannot see MoodyBlues, such as a package or plugin | Not recorded | [Reference MoodyBlues from your assembly](/MoodyBlues_Package/guides/recording-objects/#reference-moodyblues-from-your-assemblies), or call `MoodyBluesObjects` yourself |
+| Create objects in another loaded scene | Only the scene with the recorder is replayed | Move the objects into the recorded scene |
+| Have more than 65,535 objects in a scene | The scene is not recorded | Split the scene or reduce its object count |
+
+### Movement and hierarchy
+
+| What you do | What happens | What to do instead |
+|---|---|---|
+| Move an object beyond the position range | Its position is clamped to the range | Raise the range in [scene settings](/MoodyBlues_Package/guides/scene-settings/) |
+| Scale an object beyond the scale range | Its scale is clamped to the range | Raise the scale range in [scene settings](/MoodyBlues_Package/guides/scene-settings/) |
+| Use a model imported with **Optimize Game Objects** | It replays in its bind pose, because it has no bone objects to record | Turn off **Optimize Game Objects** on the model's Rig tab |
+| Change a parent through `TransformHandle` | The change is not recorded | Use `Transform.SetParent` |
+| Call `Destroy` on an object that Unity then refuses to destroy | The replay shows it deleted | Avoid destroy calls Unity rejects |
+
+### UI
+
+| What you do | What happens | What to do instead |
+|---|---|---|
+| Add a `RectTransform` to a scene object or a prefab clone while the game runs | The replay deletes the object and everything under it | Add the UI component in the Editor, or in the prefab, so the object has its `RectTransform` when it loads |
+
+An object you create with `new GameObject` can receive a `RectTransform` at runtime without problems.
+
+### Platforms
+
+| What you do | What happens | What to do instead |
+|---|---|---|
+| Build for WebGL | The build cannot record | Record in the Editor or in a build for another platform |
+
+## ObjectID limit
+
+Every object in a recorded scene has an ObjectID, a number from 1 to 65,535. Objects you spawn while playing receive the next free number. A number is never reused, even after the object is destroyed. When a run reaches 65,535, new objects are not recorded, and MoodyBlues logs an error.
+
+A game that spawns and destroys objects continuously will reach the limit. **Pool objects** that come and go, such as bullets or particles, and reuse them instead of destroying them. A pooled object keeps one ObjectID for as long as you keep it. See [how ObjectIDs work](/MoodyBlues_Package/reference/object-ids/).
+
+## Default ranges
+
+Positions and scales are stored in a compact form that depends on a range. The defaults suit most scenes.
+
+| Setting | Default |
+|---|---|
+| Position range | ±500 units from the parent |
+| Scale range | −1 to 10 |
+| Position change per tick | 1.5 units |
+| Rotation change per tick | 2° around one axis, or 0.25 per quaternion component |
+| Scale change per tick | 1 unit |
+
+An object outside the position or scale range cannot be recorded correctly. Faster movement than the per-tick values costs a few extra bytes and stays correct. [Change the ranges](/MoodyBlues_Package/guides/scene-settings/)
+
+## Privacy
+
+<Aside type="caution" title="Tell your players">
+A recording captures how objects moved and what your game logs. You decide what your game records. You are responsible for telling your players that a game records them, and for having the right to record them. Never put personal data, passwords or secrets into logs, labels or tags.
+</Aside>
+
+Read the [Privacy Policy](https://moodyblues.kraaven.net/privacy) for how MoodyBlues handles recordings.

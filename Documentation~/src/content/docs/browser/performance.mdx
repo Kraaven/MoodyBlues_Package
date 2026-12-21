@@ -1,0 +1,115 @@
+---
+title: Performance and quality
+description: How the viewer picks a quality level for your device, adjusts it while you watch, and how to override it.
+---
+
+import { Aside, Steps, LinkCard } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+
+The viewer draws the scene in your browser, so how smooth it is depends on your device. It picks a quality level for you and adjusts it as you watch. Most of the time you never touch it.
+
+## Quality levels
+
+Choose a level in the **Viewpoint** window, under **Quality**.
+
+| Setting | What it means |
+|---|---|
+| **Auto** | Picked for your device, and adjusted while you watch if playback cannot keep up. This is the default. |
+| **High** | The best picture. |
+| **Balanced** | A lighter picture, at most 60 frames a second. |
+| **Low** | The cheapest picture, for slow graphics. |
+
+In more detail:
+
+| | High | Balanced | Low |
+|---|---|---|---|
+| Antialiasing (smooth edges) | On | On | Off |
+| Selected object | Outline | Outline | Tint |
+| Shadow map | 2048 px | 1024 px | 1024 px, redrawn at most 30 times a second |
+| Frame rate | Your display's own | At most 60 | At most 60 |
+| Scene lights drawn at once | 12 | 8 | 5 |
+
+When a scene has more point or spot lights than the level allows, the viewer draws the ones that matter most for the current view. On **Low** with the **Game** look, a scene with baked lighting also skips realtime shadows, because the baked ones already show.
+
+Under the buttons, **Auto** tells you what it picked: *Using high for this device.*
+
+## How Auto picks a level
+
+The first time you open the viewer on a device, it makes an educated guess:
+
+| Device | Starts at |
+|---|---|
+| A phone, a software renderer, or an older integrated or mobile graphics chip | **Low** |
+| A machine with 4 or fewer processor cores, or 4 GB of memory or less | **Balanced** |
+| Anything else | **High** |
+
+A guess is only a start. While a recording plays, or while the camera moves, the viewer watches how long each frame takes and corrects the guess.
+
+## It adjusts while you watch
+
+If playback cannot keep up, the viewer gives things up in order, cheapest loss first. About a second and a half of slow frames, with the typical frame slower than about 24 milliseconds (under roughly 42 frames a second), counts as not keeping up.
+
+<Flow
+  caption="Each step happens only if the one before was not enough."
+  stages={[
+    { tag: 'Step 1', title: 'Lower the resolution', text: 'The picture is drawn at fewer pixels, down to the lowest value of the current level.' },
+    { tag: 'Step 2', title: 'Turn off shadows', text: 'Realtime shadows are dropped.' },
+    { tag: 'Step 3', title: 'Tint the selection', text: 'The selection outline becomes a plain tint, which is cheaper.' },
+  ]}
+/>
+
+Pausing or leaving the viewer idle never counts against you. Long pauses are ignored, and so are the first frames after one, which pay for loading and warm-up.
+
+## It remembers your device
+
+What the viewer learns is saved in your browser for the graphics card and screen you are using, so the next visit starts from the right place. A different monitor, or a graphics driver update, starts from a fresh guess again. The viewer keeps notes for your last few devices.
+
+- **After a slow session**, the next visit starts lower. A lowered resolution is remembered as it is. If that was not enough, the next visit starts one level down.
+- **After a long smooth session**, the viewer tries better. Ten minutes of steady headroom, with nothing given up, lets the next visit try one step up: shadows back first, then full resolution, then the next level. A level reached this way is a trial. If the trial visit has to give something up, the viewer returns to the level before it and does not try that one again.
+
+<Aside type="note">
+Antialiasing can only be chosen when the viewer opens. A change to it takes effect on the next visit, and the Viewpoint window tells you so.
+</Aside>
+
+## Choose a level yourself
+
+Pick **High**, **Balanced** or **Low** to fix the level. Everything except antialiasing changes at once. Your choice is remembered for this device, and it is not part of a share link: every visitor gets what suits their own device. Go back to **Auto** to let the viewer decide again.
+
+To forget everything the viewer learned about your device, open the Debug panel and press **Reset performance profile**.
+
+## The Debug panel
+
+The bug button at the bottom of the tool rail opens a small panel that floats over the view. You can drag it by its header and fold it away.
+
+| Row | Shows |
+|---|---|
+| **Frame** | The average and worst frame time in milliseconds, and the frames per second. |
+| **Draw calls** | How many draw calls and triangles each frame costs. |
+| **GPU holds** | How many geometries and textures are loaded on the graphics card. |
+| **Quality** | The level in force, what chose it, and the level the canvas started at. |
+| **Applied** | The resolution ceiling, whether shadows are on, and outline or tint. This is where you see the steps above happen. |
+| **Profile** | What was saved for this device, with the typical and slow-end frame times. |
+| **Replay clock** | The playhead time. |
+
+The panel also has the **Wireframe**, **Bounds**, **Show inactive** and **Fog** switches, which are for diagnosing a scene rather than for speed. Statistics are only gathered while the panel is open.
+
+## If it is slow
+
+<Steps>
+
+1. Open the **Debug** panel and watch **Frame**. Under 17 ms means 60 frames a second.
+2. Switch **Quality** to **Low**. If it is smooth, the scene is heavy for your device.
+3. Turn off **Shadows** in the Viewpoint window. They are often the biggest single cost.
+4. Make the browser window smaller, or leave full screen. Fewer pixels is faster, and a 4K screen costs a lot.
+5. Close other tabs and apps that use the graphics card.
+6. Open the **Geometry** window with nothing selected and look at the draw calls and triangles. A very heavy scene is better fixed in Unity.
+
+</Steps>
+
+## Hardware acceleration
+
+The viewer needs your browser to use the graphics card. If hardware acceleration is off, the browser falls back to drawing in software, which is far too slow, or it cannot create a 3D view at all. In that case the viewer shows a notice and the windows and lists keep working.
+
+Turn it on in your browser settings, in the System section in Chrome and Edge, or under Performance in Firefox, then restart the browser. You can check the state at `chrome://gpu` in Chrome and Edge.
+
+<LinkCard title="Cameras and look" description="Look, shadows, lights and the other display options." href="/MoodyBlues_Package/browser/cameras/" />

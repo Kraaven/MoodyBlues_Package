@@ -1,0 +1,74 @@
+---
+title: Getting started
+description: Install the package, connect your Unity project and watch your first replay.
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+This page takes you from an empty project to a replay you can watch in the browser. It takes a few minutes.
+
+## Before you start
+
+- A MoodyBlues account. [Sign up](https://moodyblues.kraaven.net/register) or use your [invitation](https://moodyblues.kraaven.net/invite).
+- Unity 6.6 (6000.6) or newer.
+- [Git](https://git-scm.com/) installed on your computer. Unity needs it to install a package from a git URL.
+- A scene you can press Play in.
+
+## Make your first recording
+
+<Steps>
+
+1. **Create a project.**
+
+   In MoodyBlues, choose **New project** and give it a name. Use one project per Unity game: it holds every scene you upload and every recording you make.
+
+2. **Install the package.**
+
+   In Unity, open **Window > Package Manager**, press **+** and choose **Install package from git URL**. Paste this address:
+
+   ```text title="Package URL"
+   https://github.com/Kraaven/MoodyBlues_Package.git
+   ```
+
+3. **Accept the UnityGLTF prompt.**
+
+   MoodyBlues asks to install UnityGLTF, which it uses to export your scene. Choose **Install**. If you dismiss the prompt, use **MoodyBlues > Install UnityGLTF** later.
+
+4. **Paste your two keys.**
+
+   Open **MoodyBlues > Settings**. In MoodyBlues, open your project's **Settings** and copy the record key and the upload key from **Unity keys**. In Unity, press **Add** beside each key and paste it. The page tests both keys and shows the project each one belongs to. [What the keys do](/MoodyBlues_Package/guides/keys/)
+
+5. **Set up the scene.**
+
+   Open the scene you want to record and choose **MoodyBlues > Set Up This Scene**. It adds the recorder to the scene and gathers the prefabs your game can spawn.
+
+6. **Save the scene.**
+
+   Press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>Cmd</kbd> + <kbd>S</kbd> on macOS). Only saved scenes can be uploaded.
+
+7. **Upload the scene.**
+
+   Choose **MoodyBlues > Export This Scene**. The scene's geometry, materials and lighting go to your project, so the game never has to send them. [How scene upload works](/MoodyBlues_Package/guides/scene-export/)
+
+8. **Press Play.**
+
+   Play the scene in the Editor, or run a build. Recording starts when the scene loads and ends when you stop.
+
+9. **Watch the replay.**
+
+   Open your project in MoodyBlues. The recording appears in the **Recordings** list, and the replay opens in 3D once it is built.
+
+</Steps>
+
+<Aside type="tip">
+The setup page in MoodyBlues ticks off the connection, scene and first recording as they happen. Choose **Continue setup** on the project page to return to it.
+</Aside>
+
+## What to do next
+
+<CardGrid>
+  <LinkCard title="What gets recorded" description="What works by itself, and how to record the rest." href="/MoodyBlues_Package/guides/recording-objects/" />
+  <LinkCard title="Mark moments with logs" description="One line of code puts a marker on the timeline." href="/MoodyBlues_Package/guides/logs/" />
+  <LinkCard title="Tour the replay viewer" description="Windows, cameras and the timeline." href="/MoodyBlues_Package/browser/viewer/" />
+  <LinkCard title="Something looks wrong" description="Find out why, usually with the Runtime Profiler." href="/MoodyBlues_Package/troubleshooting/" />
+</CardGrid>

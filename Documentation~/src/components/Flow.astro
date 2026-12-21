@@ -1,0 +1,102 @@
+---
+// Stages in order, joined by arrows: a row on wide screens, a column on narrow ones.
+interface Stage {
+  title: string;
+  text?: string;
+  /** A short label above the title, such as where the stage happens. */
+  tag?: string;
+  accent?: boolean;
+}
+interface Props {
+  stages: Stage[];
+  caption?: string;
+}
+const { stages, caption } = Astro.props;
+---
+
+<figure class="flow not-content">
+  <ol>
+    {
+      stages.map((s) => (
+        <li class:list={{ accent: s.accent }}>
+          {s.tag && <span class="tag">{s.tag}</span>}
+          <span class="title">{s.title}</span>
+          {s.text && <span class="text">{s.text}</span>}
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .flow {
+    container-type: inline-size;
+    margin: 1.5rem 0;
+  }
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.8rem 0.9rem;
+    background: var(--sl-color-gray-6);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  li.accent {
+    border-color: var(--sl-color-accent);
+  }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: -1.1rem;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--sl-color-accent);
+    border-width: 0 2px 2px 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .tag {
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  .title {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .text {
+    font-size: var(--sl-text-xs);
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  @container (min-width: 38rem) {
+    ol {
+      flex-direction: row;
+    }
+    li:not(:last-child)::after {
+      top: 50%;
+      bottom: auto;
+      left: auto;
+      right: -1.05rem;
+      transform: translateY(-50%) rotate(-45deg);
+    }
+  }
+</style>

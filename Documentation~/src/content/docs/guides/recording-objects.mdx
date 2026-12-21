@@ -1,0 +1,131 @@
+---
+title: Recording objects
+description: What MoodyBlues records on its own, and how to record the rest.
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Movement needs no code. Your usual `Instantiate`, `Destroy`, `SetActive` and `SetParent` calls are recorded as they are. This page shows what each call looks like in the replay and what to do when a call needs help.
+
+## What is recorded by itself
+
+**Movement.** Position, rotation and scale of every object in the scene, at the capture rate, 40 times a second by default. Only objects that change cost anything.
+
+**Object calls.** MoodyBlues picks up these calls in your scripts without changes:
+
+| Your code | What the replay shows |
+|---|---|
+| `Instantiate(prefab)`, in any overload | The clone appears with all its children, then follows its movement. The prefab must be in the [prefab library](/MoodyBlues_Package/guides/prefab-library/) |
+| `InstantiateAsync(prefab)` | The clones appear when the operation completes |
+| `Destroy(obj)`, `DestroyImmediate(obj)` | The object and everything under it disappear |
+| `Destroy(obj, delay)` | The object disappears when it is actually destroyed |
+| `obj.SetActive(false)` / `SetActive(true)` | The object is hidden or shown |
+| `transform.SetParent(parent)`, `transform.parent = parent`, `DetachChildren()` | The object moves under its new parent |
+| `new GameObject()`, `GameObject.CreatePrimitive()` | An empty object. It moves and holds children, but has no mesh. The scene needs a `MoodyBluesRuntimeManager` |
+
+Only calls that change something are recorded. `SetActive(true)` on an active object, or `SetParent` to the current parent, adds nothing.
+
+<Aside>
+The replay shows spawns of library prefabs only. A spawn of a prefab that is not in the library, or a clone of an ordinary scene object, is missing. See [limits](/MoodyBlues_Package/limits/).
+</Aside>
+
+## Reference MoodyBlues from your assemblies
+
+MoodyBlues picks up calls in code that references it. Code in `Assembly-CSharp` does so automatically. If your game code lives in your own assembly definition, add a reference.
+
+<Steps>
+
+1. Select the assembly definition asset (`.asmdef`) in the Project window.
+2. In the Inspector, under **Assembly Definition References**, press **+**.
+3. Choose **MoodyBlues**.
+4. Press **Apply**.
+
+</Steps>
+
+```json title="MyGame.asmdef" {4}
+{
+  "name": "MyGame",
+  "references": [
+    "MoodyBlues"
+  ]
+}
+```
+
+Without the reference, objects your code spawns and destroys are not recorded. **Unity packages and plugins** are never hooked, so calls they make are not recorded either. Editor-only code and test assemblies are left out too.
+
+## Record calls from a UnityEvent
+
+A UnityEvent in the Inspector that targets `GameObject.SetActive` or `Object.Destroy` is not a call in your code, so MoodyBlues cannot see it. Point the event at the matching method on `MoodyBluesRuntimeManager` instead. Each one does the real Unity call and records it.
+
+| Method | What it does |
+|---|---|
+| `Show(GameObject)` | Activates the object |
+| `Hide(GameObject)` | Deactivates the object |
+| `Delete(GameObject)` | Destroys the object and everything under it |
+| `Spawn(GameObject prefab)` | Spawns a library prefab where the prefab itself sits |
+| `SpawnByName(string, Vector3, Quaternion, Transform parent = null)` | Spawns a library prefab by name and returns it, or `null` if no library prefab has that name |
+
+`SpawnByName` takes several arguments, so call it from code. Use it instead of a list index: names stay valid when the library changes.
+
+```cs title="Door.cs"
+GameObject coin = MoodyBluesRuntimeManager.Instance.SpawnByName(
+    "Coin", transform.position, Quaternion.identity);
+```
+
+## Call MoodyBluesObjects directly
+
+Code that MoodyBlues does not process, such as a plugin you cannot edit, can call `MoodyBluesObjects`. It has a method for each call above, with Unity's own parameters. For an instance method, the instance comes first.
+
+```cs title="PluginBridge.cs"
+GameObject go = MoodyBluesObjects.Instantiate(prefab);
+MoodyBluesObjects.SetActive(go, false);
+MoodyBluesObjects.SetParent(go.transform, parentTransform);
+MoodyBluesObjects.Destroy(go);
+```
+
+Each call does the Unity call once, returns what Unity returns, and then records it.
+
+## Leave code out, or put it in
+
+Some code should not appear as gameplay, such as a pooling library or an Editor tool that runs in Play mode. Mark it to skip it.
+
+<Tabs>
+  <TabItem label="Leave code out">
+
+Add `[MoodyBluesIgnoreObjectHooks]` to an assembly, class, struct, method or property. Everything inside it is left alone.
+
+```cs title="Pool.cs" {1}
+[MoodyBluesIgnoreObjectHooks]
+public class Pool
+{
+    public void Release(GameObject go) => Object.Destroy(go);
+}
+```
+
+For a whole assembly, put the attribute on the assembly:
+
+```cs title="AssemblyInfo.cs"
+[assembly: MoodyBluesIgnoreObjectHooks]
+```
+
+  </TabItem>
+  <TabItem label="Put a test assembly in">
+
+Test assemblies are skipped, so a test that calls `Instantiate` is not mistaken for gameplay. To record from one, add:
+
+```cs title="AssemblyInfo.cs"
+[assembly: MoodyBluesIncludeObjectHooks]
+```
+
+  </TabItem>
+</Tabs>
+
+Burst-compiled code is never processed.
+
+## Switch automatic recording off
+
+Open **MoodyBlues > Settings**, expand **Recording options**, and turn off **Record object calls automatically**. Unity recompiles your scripts. After that, only the UnityEvent methods and direct `MoodyBluesObjects` calls are recorded. Turn the setting on again to restore it.
+
+<Aside type="note">
+How the calls are picked up is described in [object hooks](/MoodyBlues_Package/reference/object-hooks/).
+</Aside>

@@ -1,0 +1,109 @@
+---
+title: Keys and the .env file
+description: What the record key and upload key do, where Unity keeps them, and how to share them with a team and CI.
+---
+
+import { Aside, Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+
+Each project has two keys. Both are connection strings that you copy from your project's **Settings** in MoodyBlues, under **Unity keys**.
+
+| | Record key | Upload key |
+|---|---|---|
+| Looks like | `https://mbr_xxxx@...` | `https://mbu_xxxx@...` |
+| Used for | Starting recordings | Uploading scenes |
+| Used by | The Editor and your game builds | The Editor and CI |
+| Goes into builds | Yes | Never |
+| Environment variable | `MOODYBLUES_RECORD_KEY` | `MOODYBLUES_UPLOAD_KEY` |
+| If it leaks | Others can start recordings in your project. They cannot read anything | Others can replace the scenes your replays use. Rotate it at once |
+
+Each key applies to the whole Unity project, not to one scene.
+
+## Add the keys in Unity
+
+<Steps>
+
+1. Open **MoodyBlues > Settings**. It is the same page as **Project Settings > MoodyBlues**.
+2. Press **Add** beside **Record key** and paste the key. Do the same for **Upload key**.
+3. Read the status beside each key. The page tests both keys and names the project each belongs to. **Test again** repeats the test.
+
+</Steps>
+
+Keys appear masked. If you paste the wrong kind of key into a field, the page tells you which kind it is. **MoodyBlues > Test Connection** shows the same answers in a dialog.
+
+## The .env file
+
+Unity saves your keys in a file named `.env`. It is a plain text file with one key per line:
+
+```ini title=".env"
+MOODYBLUES_RECORD_KEY=https://mbr_xxxxxxxxxxxx@moodyblues.example.com
+MOODYBLUES_UPLOAD_KEY=https://mbu_xxxxxxxxxxxx@moodyblues.example.com
+```
+
+Unity uses the nearest `.env` in your Unity project folder or in a parent folder. If there is none, it creates one in the project folder. It never uses a file in your home folder. Saving a key changes only MoodyBlues's own lines, so other settings in the file stay as they are.
+
+<Aside type="caution" title="Keep .env out of version control">
+Unity adds `.env` to your `.gitignore` when there is one, and warns you when there is none. **MoodyBlues > Settings** shows whether git ignores the file. If git already tracks it, run `git rm --cached .env`.
+</Aside>
+
+## Share keys with your team
+
+Each teammate pastes the two keys once in **MoodyBlues > Settings**. Share them through your team's password manager, not through the repository. Each person's `.env` stays on their own computer.
+
+## Use keys in CI
+
+An environment variable overrides the `.env` file, so CI needs no file. Set both variables before the build step.
+
+<Tabs syncKey="ci">
+  <TabItem label="GitHub Actions">
+
+Store the keys as repository secrets, then pass them to the job:
+
+```yaml title=".github/workflows/build.yml"
+env:
+  MOODYBLUES_RECORD_KEY: ${{ secrets.MOODYBLUES_RECORD_KEY }}
+  MOODYBLUES_UPLOAD_KEY: ${{ secrets.MOODYBLUES_UPLOAD_KEY }}
+```
+
+  </TabItem>
+  <TabItem label="Shell">
+
+Export the variables before you start Unity:
+
+```bash title="build.sh"
+export MOODYBLUES_RECORD_KEY="https://mbr_xxxxxxxxxxxx@moodyblues.example.com"
+export MOODYBLUES_UPLOAD_KEY="https://mbu_xxxxxxxxxxxx@moodyblues.example.com"
+```
+
+  </TabItem>
+</Tabs>
+
+If a variable is set, the matching **Replace** button in **MoodyBlues > Settings** is disabled, and the page says which variable to change.
+
+## Builds
+
+A build has no `.env` file, so MoodyBlues puts the record key into every build for you. It writes a temporary folder under `Assets/`, builds, then deletes the folder, even when the build fails or is cancelled. The folder ignores itself in git.
+
+The upload key is never part of a build.
+
+<Aside>
+The record key sits inside your game, so anyone with a copy of your build can extract it. It can only start recordings. Tell your players that they are recorded. See [limits](/MoodyBlues_Package/limits/#privacy).
+</Aside>
+
+Without a record key nothing is recorded, and **Validate Scenes** and the build warn about it. Without an upload key, scenes cannot be uploaded. A build still succeeds and saves the exports. Add the key, then choose **MoodyBlues > Upload Pending Exports**.
+
+## If a key leaks
+
+Open your project's **Settings** in MoodyBlues and choose **Rotate** beside the key. The old key stops working at once.
+
+<Tabs>
+  <TabItem label="Record key">
+
+Every build and Editor with the old key cannot record. Paste the new key into **MoodyBlues > Settings**, ask teammates to do the same, and rebuild. Builds that carry the old key cannot record.
+
+  </TabItem>
+  <TabItem label="Upload key">
+
+Every Editor and CI job with the old key cannot upload scenes. Paste the new key into **MoodyBlues > Settings** and update `MOODYBLUES_UPLOAD_KEY` in CI. Builds are not affected.
+
+  </TabItem>
+</Tabs>

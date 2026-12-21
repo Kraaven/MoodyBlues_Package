@@ -1,0 +1,298 @@
+---
+title: Binary protocol
+description: The event stream a game sends while recording, byte by byte.
+tableOfContents:
+  maxHeadingLevel: 3
+---
+
+import { Aside, LinkCard } from '@astrojs/starlight/components';
+import ByteLayout from '../../../components/ByteLayout.astro';
+
+A recording is one long run of small binary events. This page describes all 33 of them. Together with [Number encoding](/MoodyBlues_Package/reference/encoding/), it is enough to write a decoder.
+
+## The stream
+
+- The game opens a WebSocket and sends binary messages. Data flows one way, from the game.
+- A message holds any number of whole events, back to back. An event is never split across two messages.
+- There is no message header, no padding and no event length. The first byte of an event is its type, and the type decides the size.
+- All numbers are little-endian.
+
+<Aside type="caution" title="An unknown type cannot be skipped">
+With no length field, a decoder that meets a type it does not know cannot find the next event. It has to stop. That is why the first event declares the protocol version.
+</Aside>
+
+## The envelope
+
+An event about an object starts with the same three bytes:
+
+<ByteLayout
+  caption="The envelope, followed by whatever the type calls for."
+  showTotal={false}
+  fields={[
+    { name: 'Type', size: 1, type: 'uint8', accent: true },
+    { name: 'ObjectID', size: 2, type: 'uint16', accent: true },
+    { name: 'Payload', size: 6, type: '0 to 20 bytes' },
+  ]}
+/>
+
+[ObjectIDs](/MoodyBlues_Package/reference/object-ids/) start at 1. Events about the recording itself, and logs, have no object and therefore no envelope: only the type byte.
+
+## All events
+
+Sizes are totals, type byte and envelope included.
+
+### Recording and logs
+
+| Type | Event | Bytes | Says |
+| ---: | --- | ---: | --- |
+| 24 | [TimeStamp](#timestamp) | 9 | The time of everything that follows |
+| 29 | [BeginSession](#beginsession) | 19 | Protocol version and number ranges |
+| 30 | KeepAlive | 1 | The game is still there |
+| 31 | [EndSession](#endsession) | 18 | Why it ended, and four health counters |
+| 33 | [Log](#log) | 32 | A line of text with a level and a colour |
+
+### Objects
+
+| Type | Event | Bytes | Says |
+| ---: | --- | ---: | --- |
+| 25 | [ShowObject](#showobject-hideobject-and-deleteobject) | 3 | The object was switched on |
+| 26 | [HideObject](#showobject-hideobject-and-deleteobject) | 3 | The object was switched off |
+| 27 | [InstantiateObject](#instantiateobject) | 23 | A copy of a prefab appeared |
+| 28 | [DeleteObject](#showobject-hideobject-and-deleteobject) | 3 | The object is gone |
+| 32 | [ReparentObject](#reparentobject) | 21 | The object has another parent |
+
+### Movement
+
+Two families cover the same ground. **True** events carry the value itself. **Delta** events carry the difference from the last value and are smaller. There is one for each combination of properties worth saving bytes on, so objects that move and turn together pay for one envelope, not two.
+
+| Carries | True type | Bytes | Delta type | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Position | 1 | 9 | 6 | 7 |
+| Rotation | 2 | 7 | 7 | 6 |
+| Rotation around one axis | 3 | 5 | 8 | 5 |
+| Scale | 4 | 9 | 9 | 6 |
+| Uniform scale | 5 | 5 | 10 | 4 |
+| Position, rotation, scale | 11 | 19 | 17 | 13 |
+| Position, rotation | 12 | 13 | 18 | 10 |
+| Rotation, scale | 13 | 13 | 19 | 9 |
+| Position, scale | 14 | 15 | 20 | 10 |
+| Position, rotation, uniform scale | 15 | 15 | | |
+| Position, rotation around one axis | 16 | 11 | 21 | 9 |
+| Position, uniform scale | | | 22 | 8 |
+| Rotation, uniform scale | | | 23 | 7 |
+
+The recorder never chooses types 3 and 16, but they are part of the format and a decoder should know their size.
+
+The fields follow the envelope in the order listed. Their encodings are:
+
+| Field | In a True event | In a Delta event |
+| --- | --- | --- |
+| Position | 6 bytes, [three 16-bit numbers](/MoodyBlues_Package/reference/encoding/#absolute-position-and-scale) | 4 bytes, [packed 11/10/11](/MoodyBlues_Package/reference/encoding/#position-differences) |
+| Rotation | 4 bytes, [smallest three](/MoodyBlues_Package/reference/encoding/#absolute-rotation) | 3 bytes, [W dropped](/MoodyBlues_Package/reference/encoding/#rotation-differences) |
+| Rotation around one axis | 2 bytes, [axis and angle](/MoodyBlues_Package/reference/encoding/#rotation-around-one-axis) | 2 bytes, [axis and angle](/MoodyBlues_Package/reference/encoding/#rotation-around-one-axis) |
+| Scale | 6 bytes, [three 16-bit numbers](/MoodyBlues_Package/reference/encoding/#absolute-position-and-scale) | 3 bytes, [three 8-bit numbers](/MoodyBlues_Package/reference/encoding/#scale-differences) |
+| Uniform scale | 2 bytes, one 16-bit number | 1 byte, one 8-bit number |
+
+**To apply one:** a True event replaces the properties it carries. A Delta event adds to position and scale, and multiplies rotation on the right: `rotation = rotation * delta`. Properties an event does not carry stay as they are. All transforms are local to the parent, in Unity's left-handed space.
+
+## Events in detail
+
+### TimeStamp
+
+<ByteLayout
+  fields={[
+    { name: '24', size: 1, type: 'type', accent: true },
+    { name: 'Seconds', size: 8, type: 'float64' },
+  ]}
+/>
+
+Game time in seconds. It applies to every event after it until the next one, **across message boundaries**. A tick with ten moving objects has one TimeStamp and ten events. A spawn between two ticks brings its own.
+
+This is Unity's scaled time. When the game is paused, so is the clock, and slow motion stays slow in the replay.
+
+### BeginSession
+
+<ByteLayout
+  caption="Always the first event on a connection, also after reconnecting."
+  fields={[
+    { name: '29', size: 1, type: 'type', accent: true },
+    { name: 'Protocol version', size: 2, type: 'uint16' },
+    { name: 'Eight ranges', size: 16, type: '8 × float16' },
+  ]}
+/>
+
+The stream describes its own number ranges, so a decoder never has to assume them.
+
+| Offset | Range | Default |
+| ---: | --- | ---: |
+| 3 | Ticks per second | 40 |
+| 5 | Position, ± | 500 |
+| 7 | Scale, lowest | −1 |
+| 9 | Scale, highest | 10 |
+| 11 | Position difference per tick, ± | 1.5 |
+| 13 | Rotation difference, ± per quaternion component | 0.25 |
+| 15 | Single-axis difference, ± degrees | 2 |
+| 17 | Scale difference per tick, ± | 1 |
+
+They are sent as half-precision floats, and the game uses the values *after* rounding them to half precision. Both ends calculate with the same bits.
+
+### EndSession
+
+<ByteLayout
+  fields={[
+    { name: '31', size: 1, type: 'type', accent: true },
+    { name: 'Reason', size: 1, type: 'uint8' },
+    { name: 'Promotions', size: 4, type: 'uint32' },
+    { name: 'Widenings', size: 4, type: 'uint32' },
+    { name: 'Hard clamps', size: 4, type: 'uint32' },
+    { name: 'Dropped', size: 4, type: 'uint32' },
+  ]}
+/>
+
+| Reason | Meaning |
+| ---: | --- |
+| 0 | Stopped by the game |
+| 1 | The application quit |
+| 2 | The scene was unloaded |
+| 3 | An error in the recorder |
+
+The counters are things only the game can know:
+
+| Counter | Counts | If it is not zero |
+| --- | --- | --- |
+| Promotions | Differences too large for a Delta event, sent as True events | The recording is right, and a little larger |
+| Widenings | Turns around one axis too fast for the 2-byte form | One more byte each |
+| Hard clamps | Values beyond even the widest range | Some positions or scales are wrong |
+| Dropped | Events lost because the connection could not keep up | There may be a short gap |
+
+A stream that stops **without** this event tells you something too: the game crashed, was killed, or lost its connection.
+
+### InstantiateObject
+
+<ByteLayout
+  fields={[
+    { name: '27', size: 1, type: 'type', accent: true },
+    { name: 'New ObjectID', size: 2, type: 'uint16', accent: true },
+    { name: 'Template', size: 2, type: 'uint16' },
+    { name: 'Parent', size: 2, type: 'uint16' },
+    { name: 'Position', size: 6, type: 'absolute' },
+    { name: 'Rotation', size: 4, type: 'absolute' },
+    { name: 'Scale', size: 6, type: 'absolute' },
+  ]}
+/>
+
+*Make a copy of this template, under this parent, here.* A parent of 0 is the root of the scene. The [template](/MoodyBlues_Package/reference/object-hooks/#gathering-prefabs) is one of the prefabs uploaded with the scene.
+
+One event creates the **whole hierarchy** of the prefab. Walk the template depth first. If its objects are T0, T1, T2, the copies are N, N+1, N+2, where N is the new ObjectID. A character with sixty bones spawns in 23 bytes. Children start with the pose and visibility they have in the template, and any that differ are corrected by events that follow.
+
+### ReparentObject
+
+<ByteLayout
+  fields={[
+    { name: '32', size: 1, type: 'type', accent: true },
+    { name: 'ObjectID', size: 2, type: 'uint16', accent: true },
+    { name: 'New parent', size: 2, type: 'uint16' },
+    { name: 'Position', size: 6, type: 'absolute' },
+    { name: 'Rotation', size: 4, type: 'absolute' },
+    { name: 'Scale', size: 6, type: 'absolute' },
+  ]}
+/>
+
+The transform comes along because it has to. Local positions are relative to the parent, so the moment the parent changes, everything the decoder had added up is relative to the wrong thing.
+
+### ShowObject, HideObject and DeleteObject
+
+These are an envelope and nothing more. They act on an object **and everything beneath it**, as they do in Unity, and are sent only for the topmost object. A decoder needs to keep track of the hierarchy, not only of a list of transforms.
+
+Showing an object does not show a child that was hidden on its own.
+
+### Log
+
+<ByteLayout
+  fields={[
+    { name: '33', size: 1, type: 'type', accent: true },
+    { name: 'Style', size: 1, type: 'level + colour' },
+    { name: 'Text', size: 30, type: 'UTF-8, padded with zeros' },
+  ]}
+/>
+
+<ByteLayout
+  unit="bit"
+  caption="Style, lowest bit first."
+  fields={[
+    { name: 'Colour', size: 6, type: '0 to 15' },
+    { name: 'Level', size: 2, type: '1 info, 2 warning, 3 error', accent: true },
+  ]}
+/>
+
+A longer message continues in further Log events with a style of 0. The text is only ever split between characters, so each part is valid on its own. Append the parts to get the message.
+
+<details>
+<summary>Colour numbers</summary>
+
+| | | | |
+| --- | --- | --- | --- |
+| 0 Gray | 4 Yellow | 8 Cyan | 12 Violet |
+| 1 White | 5 Lime | 9 Sky | 13 Pink |
+| 2 Red | 6 Green | 10 Blue | 14 Rose |
+| 3 Orange | 7 Teal | 11 Indigo | 15 Brown |
+
+</details>
+
+## One tick, byte by byte
+
+At 12.5 seconds, object 1 moved a little and object 4660 turned one degree around Y. That is 21 bytes:
+
+```text title="21 bytes" "18" "06" "08"
+18  00 00 00 00 00 00 29 40
+06  01 00  21 C4 6F 88
+08  34 12  FD BF
+```
+
+| Bytes | Field | Value |
+| --- | --- | --- |
+| `18` | Type 24 | TimeStamp |
+| `00 00 00 00 00 00 29 40` | Seconds | 12.5 |
+| `06` | Type 6 | Position difference |
+| `01 00` | ObjectID | 1 |
+| `21 C4 6F 88` | Packed 11/10/11 | +0.0499, −0.0205, +0.0997 |
+| `08` | Type 8 | Single-axis rotation difference |
+| `34 12` | ObjectID | 4660 |
+| `FD BF` | Axis and angle | Y, +1.0001° |
+
+A tick in which nothing changed sends nothing, not even a TimeStamp.
+
+## A small reader
+
+This splits any message into events. It needs only the sizes from the tables above.
+
+```python title="read_events.py"
+import struct
+
+SIZE = {
+    1: 9, 2: 7, 3: 5, 4: 9, 5: 5, 6: 7, 7: 6, 8: 5, 9: 6, 10: 4,
+    11: 19, 12: 13, 13: 13, 14: 15, 15: 15, 16: 11, 17: 13, 18: 10,
+    19: 9, 20: 10, 21: 9, 22: 8, 23: 7, 24: 9, 25: 3, 26: 3, 27: 23,
+    28: 3, 29: 19, 30: 1, 31: 18, 32: 21, 33: 32,
+}
+NO_ENVELOPE = {24, 29, 30, 31, 33}
+
+def read_events(message: bytes, time: float = 0.0):
+    """Yields (time, type, object_id, payload). Pass the last time on to the next message."""
+    at = 0
+    while at < len(message):
+        kind = message[at]
+        if kind not in SIZE:
+            raise ValueError(f"unknown event type {kind} at byte {at}")
+        event = message[at : at + SIZE[kind]]
+        at += SIZE[kind]
+
+        if kind == 24:
+            time = struct.unpack_from("<d", event, 1)[0]
+        if kind in NO_ENVELOPE:
+            yield time, kind, None, event[1:]
+        else:
+            yield time, kind, struct.unpack_from("<H", event, 1)[0], event[3:]
+```
+
+<LinkCard title="Number encoding" description="How a rotation fits in two bytes, and why zero is exact." href="/MoodyBlues_Package/reference/encoding/" />

@@ -1,0 +1,114 @@
+---
+// A strip showing how a run of bytes (or bits) is divided into fields, in order.
+interface Field {
+  name: string;
+  size: number;
+  type?: string;
+  /** Draws the field in the accent colour. */
+  accent?: boolean;
+}
+interface Props {
+  fields: Field[];
+  unit?: 'byte' | 'bit';
+  caption?: string;
+  /** False when a field's size varies, so there is no total to show. */
+  showTotal?: boolean;
+}
+const { fields, unit = 'byte', caption, showTotal = true } = Astro.props;
+let at = 0;
+const cells = fields.map((f) => {
+  const start = at;
+  at += f.size;
+  return { ...f, start, end: at - 1 };
+});
+const total = at;
+const plural = (n: number) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+---
+
+<figure class="byte-layout not-content">
+  <div class="scroll" tabindex="0" role="group" aria-label={caption ?? 'Field layout'}>
+    <ol>
+      {
+        cells.map((c) => (
+          <li class:list={{ accent: c.accent }} style={`flex-grow:${Math.max(1, Math.sqrt(c.size) * 1.6)}`}>
+            <span class="offset">{c.start === c.end ? c.start : !showTotal && c.end === total - 1 ? `${c.start}…` : `${c.start}–${c.end}`}</span>
+            <span class="name">{c.name}</span>
+            <span class="type">{c.type ?? plural(c.size)}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <figcaption>
+    {caption && <span>{caption}</span>}
+    {showTotal && <span class="total">{plural(total)}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .byte-layout {
+    margin: 1.25rem 0;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  ol {
+    display: flex;
+    gap: 2px;
+    min-width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex-basis: 0;
+    min-width: max-content;
+    padding: 0.5rem 0.7rem 0.6rem;
+    background: var(--sl-color-gray-6);
+    border-top: 2px solid var(--sl-color-gray-4);
+  }
+  li:first-child {
+    border-start-start-radius: 0.35rem;
+    border-end-start-radius: 0.35rem;
+  }
+  li:last-child {
+    border-start-end-radius: 0.35rem;
+    border-end-end-radius: 0.35rem;
+  }
+  li.accent {
+    background: var(--sl-color-accent-low);
+    border-top-color: var(--sl-color-accent);
+  }
+  .offset,
+  .type {
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    color: var(--sl-color-gray-3);
+  }
+  li.accent .offset,
+  li.accent .type {
+    color: var(--sl-color-accent-high);
+  }
+  .name {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .total {
+    margin-inline-start: auto;
+    font-family: var(--__sl-font-mono);
+    white-space: nowrap;
+  }
+</style>

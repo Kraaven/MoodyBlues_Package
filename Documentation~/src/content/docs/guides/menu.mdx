@@ -1,0 +1,44 @@
+---
+title: Menu reference
+description: Every MoodyBlues menu item in the Unity Editor and what it does.
+sidebar:
+  label: Menu reference
+---
+
+
+Everything MoodyBlues adds to the Editor is in the **MoodyBlues** menu. The tools under **All scenes and tools** in **MoodyBlues > Settings** are the same commands as buttons.
+
+## MoodyBlues menu
+
+| Item | What it does | Read more |
+|---|---|---|
+| **Settings...** | Opens **Project Settings > MoodyBlues**: your two keys, the state of the open scene, recording options and the tools below | [Keys](/MoodyBlues_Package/guides/keys/) |
+| **Test Connection** | Asks MoodyBlues which project each key belongs to and shows both answers in a dialog | [Keys](/MoodyBlues_Package/guides/keys/) |
+| **Set Up This Scene** | Adds the recorder to the open scene, selects it and collects the prefab library. Running it again changes nothing. Save the scene afterwards | [Getting started](/MoodyBlues_Package/getting-started/) |
+| **Export This Scene** | Exports the open scene and uploads it with the upload key. The scene must be saved and have a recorder | [Scene export](/MoodyBlues_Package/guides/scene-export/) |
+| **Export All Scenes** | Exports and uploads every scene under `Assets/` that has a recorder, after you confirm the list | [Scene export](/MoodyBlues_Package/guides/scene-export/) |
+| **Upload Pending Exports** | Uploads exports that were saved but did not reach MoodyBlues. Needs the upload key | [Scene export](/MoodyBlues_Package/guides/scene-export/) |
+| **Collect Prefabs** | Updates the prefab library of every open scene that has a recorder, and creates one when it is missing | [Prefab library](/MoodyBlues_Package/guides/prefab-library/) |
+| **Validate Scenes** | Lists problems that make a replay differ from the game. See the table below | [Troubleshooting](/MoodyBlues_Package/troubleshooting/) |
+| **Runtime Profiler** | Opens the profiler window, which shows what the recorder catches and misses while you play | [Runtime Profiler](/MoodyBlues_Package/guides/runtime-profiler/) |
+| **Install UnityGLTF** | Installs UnityGLTF, which scene export needs. The item appears only while UnityGLTF is missing | [Getting started](/MoodyBlues_Package/getting-started/) |
+
+## What Validate Scenes checks
+
+| Check | Why it matters |
+|---|---|
+| A missing or invalid record key | The scene would not record |
+| A `MoodyBluesRuntimeManager` without a prefab library, or with an empty, outdated or shared one | Spawned prefabs would be missing from the replay |
+| Models imported with **Optimize Game Objects** | Their bones are not recorded, so they replay in bind pose |
+| Renderers whose material count differs from their submesh count | The replay may show different materials than the game |
+| Scenes with **Export Scene On Build** off | Builds do not upload them |
+
+Validate Scenes writes the list to the Console and shows a summary dialog. It asks you to save open scenes first.
+
+## Other places
+
+| Where | What it does |
+|---|---|
+| **Assets > Create > MoodyBlues > Scene Config** | Creates a [scene settings](/MoodyBlues_Package/guides/scene-settings/) asset |
+| **Project Settings > MoodyBlues** | The same page as **MoodyBlues > Settings** |
+| **Collect Prefabs** button on `MoodyBluesRuntimeManager` | Updates that scene's [prefab library](/MoodyBlues_Package/guides/prefab-library/) |

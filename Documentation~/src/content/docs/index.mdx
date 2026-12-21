@@ -1,17 +1,61 @@
 ---
-title: MoodyBlues documentation
+title: MoodyBlues
 description: Record Unity play sessions and scrub through them as a 3D replay in the browser.
+template: splash
+hero:
+  title: Replay your Unity game in 3D
+  tagline: MoodyBlues records how your game was played and rebuilds it as a live 3D scene in the browser. Move the camera anywhere, scrub through time, and jump straight to the log or error you care about.
+  image:
+    dark: ../../assets/mark-dark.svg
+    light: ../../assets/mark-light.svg
+    alt: ''
+  actions:
+    - text: Get started
+      link: /MoodyBlues_Package/getting-started/
+      icon: right-arrow
+    - text: Open MoodyBlues
+      link: https://moodyblues.kraaven.net
+      icon: external
+      variant: minimal
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Flow from '../../components/Flow.astro';
 
-MoodyBlues records how your Unity game was played and rebuilds it as a 3D scene in the browser. You can move the camera freely, scrub through time, and jump to any log or error. Watching needs no video, no game build and no Unity.
+## How it fits together
 
-It is free and early. It works with Unity 6.6 or newer, and WebGL builds cannot record yet.
+<Flow
+  stages={[
+    { tag: 'Unity Editor', title: 'Upload the scene once', text: 'Meshes, materials and lighting go up from the Editor, so the game never has to send them.' },
+    { tag: 'Your game', title: 'Play', text: 'The game streams only what changed: movement, spawns, destroys and your logs.' },
+    { tag: 'Browser', title: 'Watch from anywhere', text: 'The two are put back together as a scene you can fly through, pause and share.', accent: true },
+  ]}
+/>
 
 <CardGrid>
-  <LinkCard title="Get started" description="Install the package and make your first recording." href="/MoodyBlues_Package/getting-started/" />
-  <LinkCard title="Recording objects" description="What is recorded by itself, and how to record the rest." href="/MoodyBlues_Package/guides/recording-objects/" />
-  <LinkCard title="Watch replays" description="The viewer, notes, labels and tags." href="/MoodyBlues_Package/replays/" />
-  <LinkCard title="Something is wrong" description="What to check when a recording or replay is missing." href="/MoodyBlues_Package/troubleshooting/" />
+  <Card title="Not a video" icon="seti:video">
+    Orbit the scene, look through any game camera, follow an object, or inspect where it was at an exact moment.
+  </Card>
+  <Card title="Very little code" icon="puzzle">
+    Movement needs none. Your usual `Instantiate`, `Destroy`, `SetActive` and `SetParent` calls are picked up for you.
+  </Card>
+  <Card title="Logs on a timeline" icon="list-format">
+    Mark moments from your game with one line of code, then click one to jump to it.
+  </Card>
+  <Card title="One link to share" icon="external">
+    Send a recording to anyone. They need no account, no Unity and no build of your game.
+  </Card>
+</CardGrid>
+
+<Aside>MoodyBlues is free. It needs Unity 6.6 or newer, and WebGL builds cannot record. See [requirements and limits](/MoodyBlues_Package/limits/).</Aside>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Make your first recording" description="Install, connect, upload a scene and press Play." href="/MoodyBlues_Package/getting-started/" />
+  <LinkCard title="What gets recorded" description="What works by itself, and what needs a hand." href="/MoodyBlues_Package/guides/recording-objects/" />
+  <LinkCard title="Tour the replay viewer" description="Windows, cameras, the timeline and more." href="/MoodyBlues_Package/browser/viewer/" />
+  <LinkCard title="Something is missing" description="Find out why, usually with the Runtime Profiler." href="/MoodyBlues_Package/troubleshooting/" />
+  <LinkCard title="Share a recording" description="Send a link and decide what visitors can do." href="/MoodyBlues_Package/browser/sharing/" />
+  <LinkCard title="How it works" description="Hooks, ObjectIDs and the binary stream." href="/MoodyBlues_Package/reference/how-it-works/" />
 </CardGrid>

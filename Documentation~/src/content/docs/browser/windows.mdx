@@ -1,0 +1,181 @@
+---
+title: Windows and docking
+description: Open, move, resize and dock the tool windows, and what each window is for.
+---
+
+import { Aside, Steps, LinkCard } from '@astrojs/starlight/components';
+
+The viewer's tools live in windows. They float over the 3D view, or sit together in a dock at the side, and the viewer remembers how you arranged them.
+
+## Open a window
+
+Click its button in the tool rail at the right edge. Click it again to close the window. The first ten windows also have a shortcut, <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>Alt</kbd>+<kbd>9</kbd> and <kbd>Alt</kbd>+<kbd>0</kbd>, counted down the rail. Hover a button to see its key, or read the full table in [keyboard shortcuts](/MoodyBlues_Package/browser/shortcuts/).
+
+A window opens where you left it last time.
+
+## Move and resize a floating window
+
+- **Move** it by dragging its title bar.
+- **Resize** it by dragging the corner at its bottom right.
+- **Bring it to the front** by clicking it. Windows can overlap.
+- **From the keyboard**, focus the title bar and use <kbd>Alt</kbd>+arrow keys to move it, or <kbd>Alt</kbd>+<kbd>Shift</kbd>+arrow keys to resize it.
+
+A window can never be dragged completely out of reach, and it shrinks to fit a small browser window.
+
+## Dock a window
+
+The dock is a column at the right edge that holds windows as tabs. It leaves more of the 3D view free than several floating windows do.
+
+<Steps>
+
+1. Click **Dock to the side** in a window's title bar. The window joins the dock as the front tab.
+2. Dock more windows the same way. Click a tab to bring that window to the front.
+3. Drag the dock's left edge to make it wider or narrower. It stays between about 320 and 520 pixels wide, and never takes more than a third of the screen.
+4. Press <kbd>{'\\'}</kbd> to hide or show the dock without closing anything.
+5. Click **Float this window** to pop the front tab back out where it floated before.
+
+</Steps>
+
+The **X** button closes a window wherever it is, floating or docked. Clicking the rail button of the window that is in front in the dock hides the dock.
+
+## Your layout is remembered
+
+Each browser remembers the layout. A scene opened on its own and a recording have separate layouts, so you can keep a tidy arrangement for each. A recording starts with **Logs** docked. To go back to the starting arrangement, press **Reset windows** at the bottom of the [Viewpoint](#viewpoint) window.
+
+Visitors of a share link start with the layout its owner chose, and their own changes are not remembered. See [viewer settings for visitors](/MoodyBlues_Package/browser/share-settings/).
+
+<Aside type="note">
+Phones have no windows. Their **Settings** sheet holds the camera, speed, display options and logs instead.
+</Aside>
+
+---
+
+## Recordings
+
+The other recordings of the scene version you are looking at. Click one to play it on the same scene, which is quick because the scene stays loaded. Each row shows when it was captured, its state, the *Public* and *Kept* badges, its duration, and its error and warning counts. Recordings in progress are listed first.
+
+**Use this when** you want to compare two runs, or jump to the next recording of the same build.
+
+Only the owner of a recording sees this window.
+
+## Logs
+
+Everything your game wrote with `MoodyBluesLog`, in step with the timeline. See [writing logs](/MoodyBlues_Package/guides/logs/).
+
+- The tabs **All**, **Info**, **Warnings** and **Errors** show counts and filter the list.
+- **Search logs** matches the log text, ignoring case.
+- A coloured bar on each row shows the colour you gave that log.
+- The row at the playhead is highlighted, and later rows are dimmed.
+- **Follow playhead** keeps the current row in view while the recording plays.
+- Click a row to move the timeline there. Long entries have **More** and **Less**.
+
+**Use this when** you want to find the moment something went wrong. See [timeline and logs](/MoodyBlues_Package/browser/timeline/).
+
+## Recording details
+
+Whether the recording is healthy, and what is in it.
+
+**Recording health** lists five checks. A tick means fine, a triangle means look closer.
+
+| Check | What it tells you |
+|---|---|
+| **Ended cleanly** | The game ended the recording itself. Otherwise the game crashed, was killed or lost its connection, and the end may be missing. |
+| **Hard clamps** | Some positions or scales fell outside the ranges you set, so those objects are wrong in the replay. Widen the ranges in [scene settings](/MoodyBlues_Package/guides/scene-settings/) and record again. |
+| **Dropped events** | The game dropped events because its connection could not keep up. |
+| **Data gaps** | Stretches of the recording never arrived, so the replay is missing them. |
+| **Reconnects** | How often the game reconnected during the session. |
+
+The **Recording** section lists the label, build, platform, Unity version and tags, then the numbers:
+
+| Number | In plain terms |
+|---|---|
+| **Recorded** and **Duration** | When it was captured, and how long it ran. |
+| **Objects** | How many GameObjects the recording follows. |
+| **Spawns** | How many objects were created while the game ran. |
+| **Keyframes** | How many movement samples the replay holds. More keyframes mean more detail and a larger file. |
+| **Replay size** | The size of the file your browser downloads to play it. |
+| **Raw log size** | The size of the original recording data as the game sent it. |
+| **Connections** | How many times the game connected. More than one means it reconnected. |
+| **Rotation widenings** | How often a rotation needed a larger encoding. It does not affect the replay. |
+
+The owner also sees a **Retention** section with a **Keep** button. See [keeping a recording](/MoodyBlues_Package/browser/recordings/#keep-a-recording).
+
+**Use this when** a replay looks wrong and you want to rule out a bad recording.
+
+## Notes
+
+Your notes on this recording, in time order. Click a time to jump there. See [notes](/MoodyBlues_Package/browser/notes/).
+
+## Hierarchy
+
+Every object in the scene as a tree, like Unity's Hierarchy window.
+
+- **Find an object** searches by name and keeps the parents of matches visible.
+- Click an arrow to expand or collapse. Click a row to select the object, and click it again to deselect.
+- Selecting an object in the 3D view scrolls to it here.
+- In a recording, the tree shows the objects as they exist at the playhead, so spawned objects appear and disappear as you scrub. Each row shows its ObjectID. Objects that are inactive at that moment are greyed.
+- The footer counts the objects.
+
+**Use this when** you cannot click what you want in the view, or want to browse by name.
+
+## Inspector
+
+Details of the selected object, read only.
+
+- Its name, ObjectID, and whether it is active or hidden at the playhead.
+- **Transform**: position, rotation and scale, switchable between **local** and **world**. The values update live as the recording plays.
+- **Kind**: a recorded scene object, an object spawned from a prefab, or part of one.
+- For meshes, the number of vertices and triangles and the materials in use.
+- When it was spawned and deleted, with buttons that jump the timeline to those moments.
+- **Unity path**: click it to copy the object's path.
+- **Frame selection** and **Follow** buttons.
+
+An object that does not exist at the playhead shows **Jump to spawn** so you can go to a moment where it does.
+
+**Use this when** you want the exact position or rotation of an object at a given time.
+
+## Materials
+
+Every material in the scene, the most used first. Click one to see its shader type and properties below the list, such as colours and textures. Chips under the properties list the objects using it. Click a chip to select that object, or double-click the material to select the first one.
+
+**Use this when** a surface looks wrong and you want to know which material it uses.
+
+## Textures
+
+Every image the scene uses, largest first, with a large preview. It shows the size, the colour space (**sRGB**, **Linear** or **Data**), whether it is GPU compressed, which materials use it and for what, and how much GPU memory it takes. The header adds up the total. Step through with the arrows at the bottom.
+
+**Use this when** you are hunting for the textures that cost the most memory.
+
+## Geometry
+
+With an object selected, this window shows its mesh: vertices, triangles, submeshes, bounds, how many meshes share it, and its vertex attributes.
+
+With nothing selected it shows the whole scene:
+
+- totals for objects, meshes, unique geometries, triangles and vertices, and the scene file size;
+- a live section with draw calls, triangles drawn and frame time;
+- the largest geometries. Click one to select it.
+
+**Use this when** the scene runs slowly and you want to know what is heavy.
+
+## Viewpoint
+
+Cameras and display settings: which camera you look through, how it follows, the look, quality, grid, shadows, lights and field of view. Its **Frame the scene** and **Replay intro** buttons are here too, and so are **Reset windows** and **Shortcuts** at the bottom. The display options only change how the scene is drawn. They never change the recording. See [cameras and look](/MoodyBlues_Package/browser/cameras/) and [performance and quality](/MoodyBlues_Package/browser/performance/).
+
+## Raw data
+
+The same information as data you can copy. Three tabs:
+
+| Tab | Shows |
+|---|---|
+| **Selection** | The selected object at the playhead: type, Unity path, transform, spawn and delete times, mesh and materials. |
+| **Recording** | The recording's own details. |
+| **glTF file** | The scene file's JSON for this scene version. |
+
+**Use this when** you are writing a bug report and want exact values.
+
+## Debug
+
+A small panel that floats over the view, opened with the bug button at the foot of the rail. It shows frame times, draw calls, the quality in force and what the viewer applied on top of it. Four switches change the view for diagnosis: **Wireframe**, **Bounds**, **Show inactive** and **Fog**. **Reset performance profile** forgets what the viewer learned about your device. See [performance and quality](/MoodyBlues_Package/browser/performance/#the-debug-panel).
+
+<LinkCard title="Timeline and logs" description="Play, scrub, and jump to a log or an error." href="/MoodyBlues_Package/browser/timeline/" />

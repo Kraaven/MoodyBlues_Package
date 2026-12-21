@@ -1,0 +1,46 @@
+---
+// The colours a log can have, as the replay viewer draws them.
+const colors: [string, string][] = [
+  ['Gray', '#a1a1aa'], ['White', '#fafafa'], ['Red', '#f87171'], ['Orange', '#fb923c'],
+  ['Yellow', '#facc15'], ['Lime', '#a3e635'], ['Green', '#4ade80'], ['Teal', '#2dd4bf'],
+  ['Cyan', '#22d3ee'], ['Sky', '#38bdf8'], ['Blue', '#60a5fa'], ['Indigo', '#818cf8'],
+  ['Violet', '#a78bfa'], ['Pink', '#f472b6'], ['Rose', '#fb7185'], ['Brown', '#b08968'],
+];
+---
+
+<ul class="log-colors not-content">
+  {
+    colors.map(([name, hex]) => (
+      <li>
+        <span class="swatch" style={`background:${hex}`} />
+        <code>{name}</code>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .log-colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.5rem;
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .swatch {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+  }
+  code {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+title: Prefab library
+description: The list of prefabs a scene can spawn, how it fills itself, and when to add to it.
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+The prefab library tells MoodyBlues which prefabs your game can spawn. A prefab that is in the library appears in the replay when you `Instantiate` it. A prefab that is not in the library does not.
+
+Each scene has one library, an asset that its `MoodyBluesRuntimeManager` refers to. **MoodyBlues > Set Up This Scene** creates it for you.
+
+<FileTree>
+
+- Assets
+  - MoodyBlues
+    - PrefabLibraries
+      - Level01.asset The library of the scene Level01
+
+</FileTree>
+
+## Why a prefab must be in the library
+
+The replay viewer has no copy of your prefabs. When you upload a scene, the library's prefabs go with it as hidden templates. A spawn in a recording names a template and a place, and the viewer builds the clone from that template. A prefab outside the library has no template.
+
+## Two lists
+
+| List | Filled by | Use it for |
+|---|---|---|
+| **Collected** | MoodyBlues. It is read-only | Prefabs that your scene refers to |
+| **Always include** | You | Prefabs that nothing refers to directly, such as prefabs loaded by name or from a bundle |
+
+A prefab in **Always include** is left out of **Collected**.
+
+## What is found
+
+**Collect Prefabs** looks through the scene for prefab assets that a component refers to through a serialized field.
+
+| Found | Not found |
+|---|---|
+| Fields of type `GameObject` or `Component`, also in arrays and in nested serializable classes | A prefab that is only placed in the scene |
+| `[SerializeReference]` objects and UnityEvent arguments | Prefabs in an `Editor` folder |
+| References inside the prefabs it finds, and inside ScriptableObjects they refer to, so a spawner that picks from a ScriptableObject list works | Prefabs whose root has the `EditorOnly` tag, and anything referenced only from an `EditorOnly` object |
+| A reference to a prefab's child or component, which gives the whole prefab | Prefabs your code loads by name, from `Resources` or from a bundle. Add these to **Always include** |
+| Model assets such as `.fbx` | |
+
+## When it collects
+
+| When | What happens |
+|---|---|
+| You press Play | The library updates before the scene loads |
+| You save a scene | The library updates |
+| You make a build | Every recorded scene in the build updates, before its scene is uploaded |
+| You press **Collect Prefabs** | On the `MoodyBluesRuntimeManager` or the library asset, or in **MoodyBlues > Collect Prefabs**. It creates and links a library when the scene has none. It is not available in Play mode |
+
+Automatic updates only change a library that is already linked. If a scene has none, MoodyBlues warns once and tells you how to fix it. Collecting never blocks Play or a build.
+
+<Aside type="caution">
+Give each scene its own library. Two scenes that share one library asset each collect into the other's list, and MoodyBlues warns about it.
+</Aside>
+
+## After you change the library
+
+Adding or removing a prefab changes the scene, like moving an object does. The scene gets a new version, so [upload it again](/MoodyBlues_Package/guides/scene-export/). A recording only replays on the version it was made in.
+
+Use `SpawnByName` or a serialized field to refer to library prefabs. Both survive a change to the library. See [recording objects](/MoodyBlues_Package/guides/recording-objects/).

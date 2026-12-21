@@ -1,0 +1,98 @@
+---
+title: Compile-time hooks
+description: How MoodyBlues redirects Unity calls in your compiled code, and how it gathers the prefabs your scene can spawn.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+import SceneTree from '../../../components/SceneTree.astro';
+
+Unity has no event for "an object was just spawned". Searching the scene for differences every frame would be slow, and it would notice a spawn without knowing which prefab it came from. MoodyBlues does its work earlier, while your code compiles.
+
+## Redirecting calls
+
+<Flow
+  stages={[
+    { tag: 'You', title: 'Write normal Unity code', text: 'Instantiate(enemy)' },
+    { tag: 'Unity', title: 'Compiles the assembly', text: 'C# becomes IL, the instructions .NET runs.' },
+    { tag: 'MoodyBlues', title: 'Redirects the calls', text: 'Each supported Unity call is pointed at its MoodyBlues counterpart.', accent: true },
+    { tag: 'Unity', title: 'Carries on', text: 'Editor, Mono and IL2CPP builds all use the result.' },
+  ]}
+/>
+
+Your source files are never touched. The change is made in the compiled assembly, as if you had written this instead:
+
+```cs title="As if you had written" del={1} ins={2}
+var enemy = Instantiate(enemyPrefab, spawnPoint);
+var enemy = MoodyBluesObjects.Instantiate(enemyPrefab, spawnPoint);
+```
+
+The two calls take and return the same things, so nothing around them has to move. Breakpoints and stack traces still point at the right lines.
+
+### What a hook does
+
+<Steps>
+
+1. Makes the real Unity call, exactly once.
+2. Works out what changed. `SetActive(true)` on an object that was already active changed nothing, so nothing is reported.
+3. Reports it to the recorder with a timestamp.
+4. Returns Unity's result, or lets Unity's exception through.
+
+</Steps>
+
+Destroying is the one exception to that order: it is reported just before Unity destroys the object, while there is something left to describe.
+
+Outside Play mode, or in a scene with no recorder, a hook is the Unity call and nothing else.
+
+### What is redirected
+
+| Unity API | Forms |
+| --- | --- |
+| `Object.Instantiate`, `InstantiateAsync` | Every overload, generic ones included |
+| `Object.Destroy`, `DestroyImmediate` | With and without a delay |
+| `GameObject.SetActive`, `SetGameObjectsActive` | |
+| `Transform.SetParent`, `transform.parent = …`, `DetachChildren` | |
+| `new GameObject(…)`, `GameObject.CreatePrimitive` | |
+| Method references | `Action<bool> show = door.SetActive;` works too |
+
+If Unity gains an overload that has no counterpart, that call is left as it is and the compiler prints a warning with the file and line. The step can never fail your build.
+
+## Why assemblies matter
+
+A redirected call needs somewhere to go, so an assembly is only processed if it **references MoodyBlues**.
+
+| Assembly | Processed |
+| --- | --- |
+| Scripts with no assembly definition (`Assembly-CSharp`) | Yes, Unity references MoodyBlues for you |
+| Your assembly definition, with a reference to `MoodyBlues` | Yes |
+| Your assembly definition, without one | No |
+| Unity packages and plugins | No |
+| Editor-only assemblies | No, they are not part of the game |
+| Code compiled with Burst | No |
+
+The [Runtime Profiler](/MoodyBlues_Package/guides/runtime-profiler/) lists the assemblies that were left out. To add yours, see [Recording objects](/MoodyBlues_Package/guides/recording-objects/).
+
+## Gathering prefabs
+
+Knowing that something spawned is half the job. The viewer also has to know what it looks like, and the stream carries no meshes. So the prefabs a scene can spawn are found in advance and uploaded with it.
+
+The Editor starts from the components in your scene and follows every serialized reference: fields, arrays, nested classes, UnityEvent arguments and ScriptableObjects. When it finds a prefab it searches that one too, so a spawner that spawns spawners is covered.
+
+Each prefab found becomes a **template**. It gets its own ObjectIDs, one for every object inside it, as if a hidden copy sat in the scene:
+
+<SceneTree
+  caption="Templates are numbered with the scene. In the game they are only reserved numbers: nothing is instantiated."
+  nodes={[
+    { name: 'MoodyBlues', id: 6, depth: 0 },
+    { name: 'PrefabInstanceLibrary', id: 7, depth: 1 },
+    { name: 'MoodyBlues.Empty', id: 8, depth: 2, note: 'stands in for new GameObject()' },
+    { name: 'Rocket', id: 9, depth: 2, accent: true, note: 'template' },
+    { name: 'Exhaust', id: 10, depth: 3, accent: true },
+  ]}
+/>
+
+A spawn can then be described in 23 bytes: *object 11 is a copy of template 9, under this parent, at this position*. The viewer clones the template, and both sides know that the rocket's exhaust is object 12.
+
+For that to work, the clone must have the same shape as its prefab. If a script adds or removes children while the clone is being created, only its root can be matched, and an error tells you so.
+
+<Aside>A prefab loaded by name or from a bundle has no reference to follow. Add it to **Always include** in the [prefab library](/MoodyBlues_Package/guides/prefab-library/).</Aside>

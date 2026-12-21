@@ -1,0 +1,48 @@
+---
+title: Notes
+description: Pin a note to a moment of a recording, find it again on the timeline, and choose whether visitors see it.
+---
+
+import { Steps, LinkCard } from '@astrojs/starlight/components';
+
+A note is a few lines of text attached to one moment of a recording. Use notes to mark a bug you found, a question for a teammate, or the part of a playtest worth watching again.
+
+## Add a note
+
+<Steps>
+
+1. Pause or play to the moment you care about.
+2. Press <kbd>N</kbd>, or press **Add note** on the timeline, or **Add note at** followed by the time in the **Notes** window. The Notes window opens with a box ready for you.
+3. Type your note. The counter shows how much room is left.
+4. Press **Save note**, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <kbd>Esc</kbd> cancels.
+
+</Steps>
+
+A note belongs to the moment you started it, not to wherever the playhead is when you save. You can keep watching while you write.
+
+## Edit and delete
+
+Each note in the Notes window shows its time, how long ago you wrote it, and its text.
+
+- The pencil edits the text. The note stays at its moment.
+- The trash can deletes it, after a confirmation. A deleted note cannot be brought back.
+
+Notes are deleted with their recording.
+
+## Jump to a note
+
+Click the time at the top of a note to move the timeline to that moment. The same notes appear as small amber diamonds along the top edge of the timeline. Hover one to read the start of the text, and click it to jump there. Your recordings list shows how many notes each recording has. See [timeline and logs](/MoodyBlues_Package/browser/timeline/#note-flags).
+
+## Who sees your notes
+
+Your notes are private by default. They show up for visitors of a share link only when you switch on **Include notes** in the share dialog. Then visitors see the flags on the timeline and a read-only Notes window. They cannot add, edit or delete anything. Switching the option off hides the notes again. See [sharing a recording](/MoodyBlues_Package/browser/sharing/).
+
+## Limits
+
+| | |
+|---|---|
+| Length | A note holds up to 2000 characters. |
+| Empty notes | Not allowed. A note needs some text. |
+| Who can write | The signed-in owner, in the full viewer. Visitors can read the notes an owner includes, and phones cannot write them. |
+
+<LinkCard title="Share a recording" description="Include your notes in a link." href="/MoodyBlues_Package/browser/sharing/" />

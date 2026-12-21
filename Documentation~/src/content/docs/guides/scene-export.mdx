@@ -1,0 +1,80 @@
+---
+title: Scene export
+description: How your scene reaches MoodyBlues, when it uploads, and what a replay carries over from it.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+
+A recording holds movement, spawns and logs. It does not hold your meshes, materials or lighting. You upload those once from the Editor as a scene, and every recording of that scene is built on top of it. The running game never uploads anything.
+
+<Flow
+  stages={[
+    { tag: 'Editor', title: 'Export This Scene', text: 'Geometry, materials, lighting and cameras are packed and uploaded with the upload key.' },
+    { tag: 'Game', title: 'Record', text: 'The recording carries movement, spawns and logs only.' },
+    { tag: 'Browser', title: 'Replay', text: 'The recording is placed on the uploaded scene.', accent: true },
+  ]}
+/>
+
+## When a scene uploads
+
+| When | What happens |
+|---|---|
+| You make a build | Every recorded scene in the build is exported, and uploaded if MoodyBlues does not have that version. This needs the upload key. **Export Scene On Build** is on by default |
+| You choose **MoodyBlues > Export This Scene** | The open scene is exported and uploaded |
+| You choose **MoodyBlues > Export All Scenes** | Every scene under `Assets/` that has a recorder is exported and uploaded |
+| An upload did not go through | The export is kept. **MoodyBlues > Upload Pending Exports** sends it |
+
+A failed export or upload never fails your build. It writes a warning to the Console. Save the scene before you export it: unsaved scenes cannot be uploaded.
+
+<Aside type="note">
+The menu command is called **Export This Scene**. In MoodyBlues the same step is called an upload, because the export is sent to your project.
+</Aside>
+
+## Scene versions
+
+Each upload that differs from the last becomes a numbered version of the scene, shown as `v.001`, `v.002` and so on. A recording always replays on the version it was made in. If you change the scene, upload it again, or recordings made afterwards wait.
+
+A new version is made when you change:
+
+- the scene itself: object hierarchy, names, positions, rotations and scales as saved;
+- any asset the scene uses: meshes, materials, textures, shaders and prefabs, including the scene's prefab library and scene settings.
+
+These do not make a new version:
+
+- script changes on their own;
+- whether an object is active or not;
+- changes you make while the game runs.
+
+Scripts that move or spawn objects in `Awake` or `Start` do not make a new version. Their changes arrive in the recording as ordinary events.
+
+## What a replay carries over
+
+| Carried over | Not carried over |
+|---|---|
+| Geometry, materials and textures | Animation clips: the recorded movement drives each object instead |
+| Lights, and the shadow settings of each renderer | Directional lightmaps and shadowmasks |
+| Baked lightmaps | Local post-processing volumes |
+| Ambient light, fog and sky (procedural skies and plain colours) | Skyboxes other than the procedural skybox |
+| The sun | Objects tagged `EditorOnly` |
+| Cameras, which you can look through in the viewer | |
+| URP tone mapping and exposure from global volumes | Bloom and other post-processing effects |
+| Inactive objects, which appear when your game activates them | |
+
+Objects your game spawns while it runs come from the [prefab library](/MoodyBlues_Package/guides/prefab-library/), which uploads with the scene.
+
+## When a recording waits for its scene
+
+If you record in a version of the scene that was never uploaded, the recording is stored and shows **Waiting for scene** in MoodyBlues. Recording itself works as usual. Upload that version with **MoodyBlues > Export This Scene**, and the replay is built automatically.
+
+This happens when:
+
+- **Export Scene On Build** is off and you did not upload by hand;
+- the build had no upload key, and you did not use **Upload Pending Exports** afterwards;
+- you changed the scene after the last upload and then played it.
+
+**MoodyBlues > Settings** shows whether the open scene is uploaded. The status reads **This scene is not uploaded** or **This scene changed since it was saved** when it needs attention.
+
+<Aside type="tip">
+Run **MoodyBlues > Validate Scenes** before an upload. It lists scene problems that make a replay differ from the game.
+</Aside>

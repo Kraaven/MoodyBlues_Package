@@ -1,0 +1,54 @@
+---
+title: Logs
+description: Mark moments in a recording with one line of code, and see them on the timeline.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import LogColors from '../../../components/LogColors.astro';
+
+Logs are the markers in a replay. You write them from your game with `MoodyBluesLog`. In the replay viewer they appear on the timeline and in the Logs window, and a click on one moves the replay to that moment.
+
+```cs title="Checkpoint.cs"
+MoodyBluesLog.Info("Checkpoint reached");
+MoodyBluesLog.Warning("Low health");
+MoodyBluesLog.Error("Fell out of the world", LogColor.Violet);
+```
+
+## The API
+
+| Call | Level | Default colour |
+|---|---|---|
+| `MoodyBluesLog.Info(message, color)` | Info | Gray |
+| `MoodyBluesLog.Warning(message, color)` | Warning | Yellow |
+| `MoodyBluesLog.Error(message, color)` | Error | Red |
+| `MoodyBluesLog.Write(level, message, color)` | The level you pass | The level's default |
+
+The `color` argument is optional. It takes a `LogColor`. Calls are safe from any thread.
+
+## Colours
+
+Pick a colour to tell kinds of events apart, such as one colour for combat and another for pickups. The swatches show the colours as the viewer draws them.
+
+<LogColors />
+
+`LogColor.Default` picks the level's colour. Warnings and errors also draw taller on the timeline than info logs, and errors glow, so level and colour work together.
+
+## Limits
+
+| | Limit |
+|---|---|
+| Message length | 16 KB (16,384 bytes in UTF-8). Longer messages are cut off |
+| While nothing is recording | Logs are dropped |
+| While a recording is starting | Logs are held and added at the start of the recording |
+
+`Debug.Log` is not forwarded. Only `MoodyBluesLog` calls appear in a replay.
+
+<Aside type="caution">
+A log is part of the recording, and anyone you share the recording with can read it. Do not put personal data, passwords or secrets into logs.
+</Aside>
+
+## In the viewer
+
+The first line of a message is its title in the list. Further lines appear as detail. In the **Logs** window you can filter by level, search the text, and click any log to jump to that moment. A click on a marker on the timeline does the same. Logs that fall close together share a marker, and hovering over it shows the most severe one and how many more there are.
+
+See [the timeline](/MoodyBlues_Package/browser/timeline/) and [windows](/MoodyBlues_Package/browser/windows/).

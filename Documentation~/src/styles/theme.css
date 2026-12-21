@@ -53,3 +53,23 @@ h4,
 .site-title img {
   height: 1.75rem;
 }
+
+.sl-markdown-content kbd {
+  padding: 0.1em 0.45em;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.85em;
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-gray-5);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+}
+
+.sl-markdown-content .sl-badge {
+  white-space: nowrap;
+}
+
+/* Every card uses the accent, not Starlight's rotating colours. */
+.sl-markdown-content .card {
+  --sl-card-border: var(--sl-color-accent);
+  --sl-card-bg: var(--sl-color-accent-low);
+}

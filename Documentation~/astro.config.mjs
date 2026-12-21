@@ -6,6 +6,15 @@ import starlightLinksValidator from 'starlight-links-validator';
 export default defineConfig({
   site: 'https://kraaven.github.io',
   base: '/MoodyBlues_Package',
+  // Old addresses. Destinations are written with the base; Astro does not add it to them.
+  redirects: {
+    '/replays': '/MoodyBlues_Package/browser/viewer/',
+    '/sharing': '/MoodyBlues_Package/browser/sharing/',
+    '/shortcuts': '/MoodyBlues_Package/browser/shortcuts/',
+    '/reference/known-gaps': '/MoodyBlues_Package/limits/',
+    '/reference/wire-protocol': '/MoodyBlues_Package/reference/protocol/',
+    '/reference/code-layout': '/MoodyBlues_Package/reference/how-it-works/',
+  },
   integrations: [
     starlight({
       title: 'MoodyBlues',
@@ -19,9 +28,48 @@ export default defineConfig({
       plugins: [starlightLinksValidator()],
       sidebar: [
         { label: 'Start here', items: ['getting-started', 'limits', 'troubleshooting'] },
-        { label: 'In Unity', items: ['guides/keys', 'guides/recording-objects', 'guides/recording-control', 'guides/scene-export', 'guides/runtime-profiler'] },
-        { label: 'In the browser', items: ['replays', 'sharing', 'shortcuts'] },
-        { label: 'Reference', items: ['reference/how-it-works', 'reference/known-gaps', 'reference/wire-protocol', 'reference/code-layout'] },
+        {
+          label: 'In Unity',
+          items: [
+            'guides/keys',
+            'guides/recording-objects',
+            'guides/prefab-library',
+            'guides/recording-control',
+            'guides/logs',
+            'guides/scene-settings',
+            'guides/scene-export',
+            'guides/runtime-profiler',
+            'guides/menu',
+          ],
+        },
+        {
+          label: 'In the browser',
+          items: [
+            'browser/recordings',
+            'browser/viewer',
+            'browser/windows',
+            'browser/timeline',
+            'browser/cameras',
+            'browser/performance',
+            'browser/notes',
+            'browser/sharing',
+            'browser/share-settings',
+            'browser/shortcuts',
+          ],
+        },
+        {
+          label: 'Reference',
+          collapsed: true,
+          items: [
+            'reference/how-it-works',
+            'reference/object-hooks',
+            'reference/object-ids',
+            'reference/runtime',
+            'reference/profiler',
+            'reference/protocol',
+            'reference/encoding',
+          ],
+        },
       ],
     }),
   ],

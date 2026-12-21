@@ -1,0 +1,94 @@
+---
+title: Share a recording
+description: Send anyone a link to a recording, choose how long it lasts, and decide what visitors can see and do.
+---
+
+import { Aside, Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A share link lets anyone watch a recording in their browser. They need no account, no Unity and no copy of your game.
+
+## Steps to share
+
+<Steps>
+
+1. Open the share dialog. Either press **Share this recording** in the replay viewer, or open the **⋯** menu of a row in your recordings list and choose **Share…**.
+2. Switch on **Public**.
+3. Pick how long the link lasts under **Link expires**.
+4. Copy the link from the field and send it.
+
+</Steps>
+
+Switch **Public** off to make the recording private again. The link then stops working for everyone.
+
+## Expiry
+
+| Choice | The link works for |
+|---|---|
+| **7 days** | Seven days from the day you set it. |
+| **30 days** | Thirty days from the day you set it. The dialog starts here. |
+| **Never** | As long as the recording exists. |
+
+The dialog shows the exact date. Changing the choice restarts the countdown from today. When a link has expired, visitors see a page saying it is not available, and the dialog offers **Renew link**, which brings back the same link for another period.
+
+## Reset a link
+
+**Reset link** replaces the link with a new one. The old link stops working for everyone who has it. Use it when a link ended up somewhere it should not be.
+
+## What the link includes
+
+Two switches sit under the link:
+
+| Switch | Effect |
+|---|---|
+| **Include notes** | Visitors see your [notes](/MoodyBlues_Package/browser/notes/) as flags on the timeline and in a read-only Notes window. |
+| **Allow embedding** | Lets the recording be shown in a frame on another website. The dialog shows the code to paste. |
+
+The **Viewer settings** section decides where visitors start and what they cannot change. See [viewer settings for visitors](/MoodyBlues_Package/browser/share-settings/).
+
+## What visitors see first
+
+A visitor opens the link and sees a card with the scene name, the project, the length and the capture time. It has a short guide to the controls and a **Play** button that doubles as a progress bar while the scene downloads. Pressing **Play** starts the recording with the same camera flight you see when you open one yourself.
+
+## What a visitor can and cannot do
+
+| A visitor can | A visitor cannot |
+|---|---|
+| Watch the replay and move the camera freely. | Change, delete or download the recording or the scene. |
+| Play, pause, scrub and change speed, unless you locked them. | See any other recording or any other part of your project. |
+| Select objects and inspect them, unless you switched that off. | Add, edit or delete notes. |
+| Open the windows you made available. | Open a window you did not make available. |
+| Switch cameras, look, quality and the display options, unless you locked them. | Change a setting you locked. |
+| Read your notes, if you included them. | Read your notes, if you did not. |
+| Go full screen. | |
+
+Visitors who sign in to their own account see no more than anyone else.
+
+## Link to a moment
+
+To send a link that starts at a moment, add `?t=` and the time in seconds to the end of the link:
+
+```text
+<your share link>?t=42.5
+```
+
+The recording then opens at 42.5 seconds. You can also open the share dialog while watching your own recording, expand **Viewer settings**, and press **Start at current time** to make that moment the starting point of the link. A time in the address wins over the starting time in the settings.
+
+## Embed a recording
+
+<Steps>
+
+1. Switch on **Allow embedding** in the share dialog.
+2. Copy the code that appears and paste it into your page.
+
+</Steps>
+
+The embedded player shows the 3D view with a minimal timeline and a **Play** button, and a small title in the corner that opens the full viewer in a new tab. It has no windows and no sign-in prompts. Your starting camera, speed and locks apply there too, and so does `?t=`. If embedding is switched off, the frame shows a notice instead.
+
+<Aside type="caution">
+Anyone who has the link can pass it on. Use **Reset link** to cut off links that spread too far.
+</Aside>
+
+<CardGrid>
+  <LinkCard title="Viewer settings for visitors" description="Choose the camera, display and panels visitors start with." href="/MoodyBlues_Package/browser/share-settings/" />
+  <LinkCard title="Notes" description="Add notes worth sharing." href="/MoodyBlues_Package/browser/notes/" />
+</CardGrid>

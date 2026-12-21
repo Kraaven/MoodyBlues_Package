@@ -1,0 +1,158 @@
+---
+title: Number encoding
+description: How positions, rotations and scales are packed into a few bytes, and how to unpack them.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import ByteLayout from '../../../components/ByteLayout.astro';
+
+In Unity a transform takes 40 bytes: three floats for position, four for rotation, three for scale. The [binary protocol](/MoodyBlues_Package/reference/protocol/) sends a change in all three in 10. This page explains how, and what it costs in precision.
+
+## Whole numbers in a known range
+
+A float can describe the width of an atom and the distance to a star. A character moving for a 40th of a second needs neither. If both sides agree on a range, a small whole number can say how far along it a value lies.
+
+There are two ways to do so.
+
+### Signed ranges
+
+Used for anything that can go both ways: positions and all differences. For a range ±R in *n* bits:
+
+```text
+L     = 2^(n-1) - 1
+step  = R / L
+write   q = round(value / step), limited to -L … +L;  stored = q + L
+read    value = (stored - L) * step
+```
+
+There is one code in the middle that means exactly zero, with the same number on each side. The highest code is never used.
+
+That middle code matters more than it looks. With an even spread of codes, zero falls *between* two of them, and an object standing still would shiver by half a step.
+
+<Aside type="caution" title="Use 32-bit floats, and round twice">
+The game measures each difference from its own decoded value. To stay with it, a decoder must reach the same bits: round `step` to a 32-bit float, multiply, and round the result to a 32-bit float again.
+</Aside>
+
+### Unsigned ranges
+
+Used for absolute scale and absolute angles. The codes 0 to 2^n − 1 are spread evenly from the lowest value to the highest.
+
+```text
+read    value = lowest + stored / (2^n - 1) * (highest - lowest)
+```
+
+## Absolute position and scale
+
+<ByteLayout
+  fields={[
+    { name: 'X', size: 2, type: 'uint16' },
+    { name: 'Y', size: 2, type: 'uint16' },
+    { name: 'Z', size: 2, type: 'uint16' },
+  ]}
+/>
+
+Position is signed over the position range. Scale is unsigned from the lowest scale to the highest. Uniform scale is a single number.
+
+## Position differences
+
+<ByteLayout
+  unit="bit"
+  caption="One little-endian uint32, lowest bit first."
+  fields={[
+    { name: 'X', size: 11, accent: true },
+    { name: 'Y', size: 10 },
+    { name: 'Z', size: 11, accent: true },
+  ]}
+/>
+
+Three numbers do not divide evenly into 32 bits, so one has to give. Height gets the short end: most movement in most games is across the ground.
+
+## Scale differences
+
+One byte each for X, Y and Z, or one byte in total for uniform scale. Signed.
+
+## Absolute rotation
+
+A rotation is a quaternion: four numbers whose squares add up to 1. Any three of them give you the fourth, so only three are sent.
+
+<ByteLayout
+  unit="bit"
+  caption="One little-endian uint32, lowest bit first."
+  fields={[
+    { name: 'Which is missing', size: 2, type: '0 x, 1 y, 2 z, 3 w', accent: true },
+    { name: 'First', size: 10 },
+    { name: 'Second', size: 10 },
+    { name: 'Third', size: 10 },
+  ]}
+/>
+
+The one left out is always the **largest**. If that is negative, all four are flipped first, which is the same rotation. It pays twice: the largest is recovered most accurately, and none of the others can exceed 0.70711, so their ten bits cover a smaller range.
+
+```text
+missing = sqrt(max(0, 1 - a*a - b*b - c*c))
+```
+
+The three are stored in the order x, y, z, w, signed over ±0.70711.
+
+## Rotation differences
+
+<ByteLayout
+  fields={[
+    { name: 'X', size: 1, type: 'uint8' },
+    { name: 'Y', size: 1, type: 'uint8' },
+    { name: 'Z', size: 1, type: 'uint8' },
+  ]}
+/>
+
+In a 40th of a second nothing turns very far, so W is always the largest and there is no need to say which one is missing. Three bytes hold a turn of about 29° per tick, or 1,160° a second. W is recovered in the same way.
+
+## Rotation around one axis
+
+<ByteLayout
+  unit="bit"
+  caption="One little-endian uint16, lowest bit first."
+  fields={[
+    { name: 'Axis', size: 2, type: '0 X, 1 Y, 2 Z', accent: true },
+    { name: 'Angle', size: 14, type: 'degrees' },
+  ]}
+/>
+
+Doors, wheels, turrets and characters on foot turn around a single axis. Two bytes describe that *more* accurately than three: all 14 bits go into one angle. An absolute angle is unsigned from 0 to 360. A difference is signed.
+
+## Precision at the default settings
+
+| Value | Bits | One step | Largest change per tick |
+| --- | ---: | ---: | ---: |
+| Position | 16 | 15 mm | |
+| Position difference, X and Z | 11 | 1.5 mm | 1.5 m |
+| Position difference, Y | 10 | 2.9 mm | 1.5 m |
+| Scale | 16 | 0.00017 | |
+| Scale difference | 8 | 0.0079 | 1 |
+| Angle around one axis | 14 | 0.022° | |
+| Angle difference around one axis | 14 | 0.00024° | 2° |
+
+One Unity unit is taken as a metre. The ranges can be changed in the [scene settings](/MoodyBlues_Package/guides/scene-settings/): a wider range holds larger values in larger steps.
+
+A difference is finer than a full value. When an object teleports, the full value places it within a step of 15 mm, and the next few differences bring it closer.
+
+## Try it
+
+The position from the [example tick](/MoodyBlues_Package/reference/protocol/#one-tick-byte-by-byte), unpacked:
+
+```python title="unpack_position.py"
+import struct
+
+def signed(stored, bits, reach):
+    limit = 2 ** (bits - 1) - 1
+    return (stored - limit) * (reach / limit)
+
+packed = struct.unpack("<I", bytes.fromhex("21C46F88"))[0]
+
+x = signed(packed & 0x7FF, 11, 1.5)
+y = signed(packed >> 11 & 0x3FF, 10, 1.5)
+z = signed(packed >> 21, 11, 1.5)
+
+print(f"{x:+.4f} {y:+.4f} {z:+.4f}")  # +0.0499 -0.0205 +0.0997
+```
+
+Python calculates in 64 bits. That is fine for a look, but a decoder that adds up differences needs the rounding described above.

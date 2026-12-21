@@ -1,0 +1,96 @@
+---
+title: Your recordings
+description: Find, filter, keep and delete the recordings of a project, and open one in the replay viewer.
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Every project has a page that lists its recordings. You pick a scene and a scene version at the top, narrow the list down, and click a recording to watch it.
+
+## The project page
+
+At the top of the page, a card shows the scene you are looking at: a picture of it, its name, and two dropdowns.
+
+| Control | What it does |
+|---|---|
+| **Scene** | Switches between the scenes of the project. The scene you uploaded most recently comes first. |
+| **Version** | Switches between the uploaded versions of that scene. Each entry shows when the version was uploaded and how many recordings belong to it. The latest version is marked *current*. |
+| **Open in 3D** | Opens the selected version in the replay viewer with no recording, so you can inspect the scene on its own. |
+| **⋯ menu** | Open in 3D, rename the scene, copy the scene GUID, download the scene as a `.glb` file, manage older versions, delete the scene. |
+
+A recording always belongs to the scene version it was made in, so changing the version changes the list. A green dot beside a version means it is already stored on your device and opens instantly.
+
+<Aside type="note" title="Not optimized">
+A version can show *Not optimized*. Its recordings play normally, but the scene file is larger and takes longer to open.
+</Aside>
+
+## The recordings list
+
+Each row is one recording.
+
+| Column | Shows |
+|---|---|
+| **Recording** | A short id such as `#3f9c2a`, plus the label and tags your game gave it. |
+| **Build** | The build version, the platform and the Unity version. |
+| **Logs** | The error count if there are errors, otherwise the warning count, otherwise the log count. |
+| **Duration** | How long it ran. |
+| **Captured** | When it was recorded. Hover for the exact time. |
+
+Small badges beside the id tell you more at a glance:
+
+- A pulsing dot means it is recording at this moment.
+- <Badge text="Public" variant="note" /> means it has a share link. See [sharing a recording](/MoodyBlues_Package/browser/sharing/).
+- <Badge text="Kept" variant="success" /> means it is never deleted automatically.
+- A note icon with a number shows how many [notes](/MoodyBlues_Package/browser/notes/) it has.
+- A warning triangle means it did not end cleanly, so its end may be missing.
+- *Deleted on* followed by a date appears when automatic deletion is scheduled. The date turns amber in the last week.
+
+Click a tag on a row to filter the list by it. The **⋯** menu at the end of a row has **Share…**, **Keep this recording** and **Delete recording**.
+
+## What state is a recording in?
+
+| State | What it means | What you do |
+|---|---|---|
+| **Recording** | The game is sending data. The list refreshes by itself. | Wait, or stop play mode. |
+| **Queued** | The recording ended and waits its turn to be built. | Nothing. |
+| **Building** | The recorded events are being turned into a replay. | Nothing. The page updates by itself. |
+| **Ready** | The replay can be played. | Open it. |
+| **Failed** | The replay could not be built. The message on the recording page says why. | Press **Rebuild replay** on that page. |
+| **Waiting for scene** | The scene version it was recorded in has not been uploaded. | [Upload the scene](#recordings-waiting-for-a-scene-version). |
+
+## Filter and sort
+
+Open **More filters** to narrow the list.
+
+| Filter | Keeps recordings that |
+|---|---|
+| **From** and **To** | were captured between two days. |
+| **Shortest** and **Longest** | ran for a number of seconds in that range. |
+| **Tag** | carry exactly that tag. |
+| **Shared** | are shared by link, or are not. |
+| **Has warnings or errors** | logged at least one warning or error. |
+
+**Clear filters** removes them all. The page address holds your scene, version, filters and sort order, so you can bookmark a view or send it to a teammate.
+
+To sort, click a column heading, or use **Sort by** and the arrow beside it. You can sort by captured time, duration, warnings, errors, label and build. A second click on the same heading reverses the order. The list shows 50 recordings per page.
+
+## Keep a recording
+
+Recordings can be deleted automatically after a retention period, which is why some rows show a deletion date. To stop that for one recording, open its **⋯** menu and choose **Keep this recording**, or press **Keep** in its Recording details window. A kept recording shows the *Kept* badge. **Stop keeping** puts it back on the normal schedule.
+
+## Delete recordings
+
+Tick the box on one or more rows, or the box in the header to select the whole page, then press **Delete**. The dialog tells you how many recordings and how much data go. Deleting is permanent and also removes the notes and share links of those recordings.
+
+Recordings that are in progress or being built are skipped. The page lists them with the reason and leaves them selected, so you can try again once they finish.
+
+## Recordings waiting for a scene version
+
+If you record in a version of the scene that was never uploaded, the recording waits. The scene card shows how many are waiting, with a **Show them** link, and the version dropdown has a **Waiting for upload** entry.
+
+To release them, upload the scene from Unity with **MoodyBlues > Export This Scene**. The replays are built automatically. See [exporting a scene](/MoodyBlues_Package/guides/scene-export/).
+
+<CardGrid>
+  <LinkCard title="Tour of the replay viewer" description="What is where once a recording is open." href="/MoodyBlues_Package/browser/viewer/" />
+  <LinkCard title="Share a recording" description="Send a link and decide what visitors can do." href="/MoodyBlues_Package/browser/sharing/" />
+</CardGrid>

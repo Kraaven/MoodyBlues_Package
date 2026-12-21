@@ -1,0 +1,74 @@
+---
+title: Timeline and logs
+description: Play, scrub and step through a recording, and jump straight to a log, an error or a note.
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+The timeline sits along the bottom of the viewer. It plays the recording, shows where every log landed, and lets you jump to any moment.
+
+## Play, speed and scrub
+
+| Control | What it does |
+|---|---|
+| **Play / Pause** | Starts or stops the recording. Press <kbd>Space</kbd> or <kbd>K</kbd> too. Pressing play at the end starts again from the beginning. |
+| **Time** | The playhead position, then the total length, as minutes, seconds and milliseconds. |
+| **Speed** | A menu with 0.25×, 0.5×, 1×, 2× and 4×. The number keys <kbd>1</kbd> to <kbd>5</kbd> pick them in that order. |
+| **Previous log / Next log** | Jump to the log before or after the playhead. Keys <kbd>[</kbd> and <kbd>]</kbd>. |
+| **Add note** | Starts a note at the playhead. Key <kbd>N</kbd>. Only on your own recordings. |
+| **Rail** | The bar itself. Click anywhere on it to jump there, or drag the playhead to scrub. |
+
+While you drag the playhead the recording pauses, and it resumes where you let go if it was playing. Hover over the rail to see the time under the pointer. With the rail focused, the arrow keys move the playhead by one second, or five with <kbd>Shift</kbd>, and <kbd>Home</kbd> and <kbd>End</kbd> go to the ends.
+
+### Step through it
+
+| Keys | Move |
+|---|---|
+| <kbd>J</kbd> and <kbd>L</kbd> | Back and forward 5 seconds |
+| <kbd>←</kbd> and <kbd>→</kbd> | Back and forward 1 second |
+| <kbd>,</kbd> and <kbd>.</kbd> | One capture tick back and forward, which is 25 milliseconds at the default capture rate. The recording pauses. |
+| <kbd>Home</kbd> and <kbd>End</kbd> | The start and the end |
+| <kbd>{'{'}</kbd> and <kbd>{'}'}</kbd> | The previous and next **error** |
+
+Stepping a tick at a time is the way to look at a single moment, such as the frame before an object spawned.
+
+## Log marks
+
+Every log your game wrote with `MoodyBluesLog` appears on the rail as a small tick, at the moment it happened.
+
+- **Colour** is the one you chose in code. A log without a colour is gray for `Info`, yellow for `Warning` and red for `Error`. See [all sixteen colours](/MoodyBlues_Package/guides/logs/#colours).
+- **Size** shows severity. Warnings and errors are taller than info logs, and errors glow.
+- Logs that land close together on the rail share one mark, which stands for the most severe of them. A wider timeline spreads the marks out.
+- Hover a mark to read it: its level, the time, the first line of its text, and how many more logs it stands for.
+- **Click a mark** to move the timeline to that log.
+
+## The Logs window
+
+The Logs window lists the same logs as rows. See [the windows](/MoodyBlues_Package/browser/windows/#logs) for the layout. In short:
+
+- **Click a row** to move the timeline to that log, exactly like clicking its mark.
+- The tabs **All**, **Info**, **Warnings** and **Errors** filter by level, each with a count.
+- **Search logs** filters by text. It looks at the whole message, not only its first line.
+- **Follow playhead** scrolls the list to the current log while the recording plays. Switch it off when you want to read a part of the list in peace.
+
+## Jump to the problem
+
+| To do this | Press |
+|---|---|
+| Go to the next error | <kbd>{'}'}</kbd> |
+| Go to the previous error | <kbd>{'{'}</kbd> |
+| Go to the next or previous log of any level | <kbd>]</kbd> and <kbd>[</kbd> |
+| Show only the errors | **Errors** tab in the Logs window |
+| Find a message | **Search logs** |
+
+A good routine for a failed run: open the recording, press <kbd>{'}'}</kbd> to reach the first error, then press <kbd>,</kbd> a few times to step back to the moment before it.
+
+## Note flags
+
+Notes you wrote appear on the rail too, as small amber diamonds along its top edge, clear of the log ticks. Hover one to read the start of its text, and click it to jump there. Visitors of a share link see the flags only if you included notes. See [notes](/MoodyBlues_Package/browser/notes/).
+
+## When seeking is locked
+
+The owner of a share link can lock seeking. On such a link the rail only shows where the playhead is. Play and pause work, but scrubbing, the step and skip keys, log marks and the Logs window rows do not move the playhead. See [viewer settings for visitors](/MoodyBlues_Package/browser/share-settings/).
+
+<LinkCard title="Notes" description="Mark a moment and find it again." href="/MoodyBlues_Package/browser/notes/" />

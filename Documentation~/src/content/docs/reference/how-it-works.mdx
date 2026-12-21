@@ -1,0 +1,64 @@
+---
+title: How it works
+description: The idea behind MoodyBlues, from your scene in the Editor to a replay in the browser.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Flow from '../../../components/Flow.astro';
+import SceneTree from '../../../components/SceneTree.astro';
+
+A video of a play session stores millions of pixels per frame and can only ever be watched from one angle. MoodyBlues stores something much smaller: the scene, once, and then only what changed in it.
+
+<Flow
+  caption="The scene and the play session travel separately and meet in the browser."
+  stages={[
+    { tag: 'When you compile', title: 'Calls are hooked', text: 'Instantiate, Destroy, SetActive and SetParent in your code also report to the recorder.' },
+    { tag: 'In the Editor', title: 'The scene is uploaded', text: 'Every object goes up with a number that identifies it.' },
+    { tag: 'In the game', title: 'Changes are streamed', text: 'Each event names an object by the same number and says what happened to it.' },
+    { tag: 'In the browser', title: 'The replay is rebuilt', text: 'Changes are applied to the uploaded scene at the time they happened.', accent: true },
+  ]}
+/>
+
+## One number per object
+
+Everything rests on one agreement: the Editor and the running game give every object **the same number**, without ever talking to each other about it. Both walk the scene in the same order and count.
+
+<SceneTree
+  caption="The numbers the Editor writes into the upload are the numbers the game uses in its stream."
+  nodes={[
+    { name: 'Main Camera', id: 1, depth: 0 },
+    { name: 'Level', id: 2, depth: 0 },
+    { name: 'Floor', id: 3, depth: 1 },
+    { name: 'Door', id: 4, depth: 1, accent: true, note: '“4 moved 5 cm up” takes 7 bytes' },
+    { name: 'Player', id: 5, depth: 0 },
+  ]}
+/>
+
+That is why the stream can be so small. It never says "the door at Level/Door with this mesh and this material". It says 4.
+
+## What the game sends
+
+| Kind of change | How it is noticed | When it is sent |
+| --- | --- | --- |
+| Movement, rotation, scale | Every tracked object is compared with what was last sent, 40 times a second | Only if it changed |
+| Spawn, destroy, show, hide, new parent | A hook in the call that caused it | At that moment, with its own timestamp |
+| Your logs | You call `MoodyBluesLog` | At that moment, with its own timestamp |
+
+An object at rest costs nothing. A scene where nothing moves sends a few bytes every five seconds to say it is alive.
+
+To put numbers on it: an object that moves and turns around one axis costs 9 bytes per tick. A hundred of them doing so without pause come to about 36 KB a second.
+
+## Three promises
+
+- **It does not drift.** Each change is measured from what the viewer already has, rounding included, so errors cannot add up over a long recording.
+- **It does not clip silently.** A change too big for the small format is sent in a wider one. A value too big for any format is counted and shown to you.
+- **It does not change your game.** A hook makes the real Unity call exactly once and returns its result. If recording fails, the game carries on.
+
+## Read further
+
+<CardGrid>
+  <LinkCard title="Compile-time hooks" description="How calls in your assemblies are redirected, and how prefabs are gathered." href="/MoodyBlues_Package/reference/object-hooks/" />
+  <LinkCard title="ObjectIDs and scene versions" description="How two programs agree on 65,535 numbers." href="/MoodyBlues_Package/reference/object-ids/" />
+  <LinkCard title="The runtime" description="What happens in a frame, and when the network fails." href="/MoodyBlues_Package/reference/runtime/" />
+  <LinkCard title="Binary protocol" description="Every event, byte by byte." href="/MoodyBlues_Package/reference/protocol/" />
+</CardGrid>

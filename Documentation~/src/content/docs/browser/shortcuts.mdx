@@ -1,0 +1,92 @@
+---
+title: Keyboard shortcuts
+description: Every key of the replay viewer, grouped by what it does.
+---
+
+import { Aside, LinkCard } from '@astrojs/starlight/components';
+
+Press <kbd>?</kbd> in the viewer, or click the keyboard button at the foot of the tool rail, to see this list in a dialog. The dialog hides the keys that do nothing on the page you are on.
+
+Keys are ignored while you type in a text box or while a menu or dialog is open, and combinations with <kbd>Ctrl</kbd> or <kbd>⌘</kbd> are left to the browser. Phones have no keyboard shortcuts.
+
+## View
+
+| Key | Does |
+|---|---|
+| <kbd>A</kbd> | Frame the whole scene. |
+| <kbd>Shift</kbd>+<kbd>F</kbd> | Frame the selected object. |
+| <kbd>Esc</kbd> | Clear the selection. |
+| <kbd>C</kbd> | Copy the selected object's Unity path. |
+| <kbd>G</kbd> | Show or hide the grid. |
+| <kbd>V</kbd> | Next scene camera. |
+| <kbd>Shift</kbd>+<kbd>V</kbd> | Back to the free camera. |
+| <kbd>P</kbd> | Switch the focused camera between 1st person and Follow. |
+| <kbd>Alt</kbd>+<kbd>1</kbd> to <kbd>9</kbd>, <kbd>0</kbd> | Open or close the tool windows, in rail order. |
+| <kbd>{'\\'}</kbd> | Show or hide the dock. |
+| <kbd>?</kbd> | Show this list. |
+
+## Playback
+
+| Key | Does |
+|---|---|
+| <kbd>Space</kbd> or <kbd>K</kbd> | Play or pause. |
+| <kbd>J</kbd> and <kbd>L</kbd> | Back and forward 5 seconds. |
+| <kbd>←</kbd> and <kbd>→</kbd> | Back and forward 1 second. |
+| <kbd>,</kbd> and <kbd>.</kbd> | One capture tick back and forward. Pauses the recording. |
+| <kbd>[</kbd> and <kbd>]</kbd> | Previous and next log. |
+| <kbd>{'{'}</kbd> and <kbd>{'}'}</kbd> | Previous and next error. |
+| <kbd>Home</kbd> and <kbd>End</kbd> | Start and end of the recording. |
+| <kbd>F</kbd> | Follow the selected object. Press again to stop. |
+
+### Speed keys
+
+| Key | Speed |
+|---|---|
+| <kbd>1</kbd> | 0.25× |
+| <kbd>2</kbd> | 0.5× |
+| <kbd>3</kbd> | 1× |
+| <kbd>4</kbd> | 2× |
+| <kbd>5</kbd> | 4× |
+
+## Notes
+
+| Key | Does |
+|---|---|
+| <kbd>N</kbd> | Add a note at the playhead. Only on your own recordings. |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Save the note you are writing. |
+| <kbd>Esc</kbd> | Cancel the note you are writing. |
+
+## Which window is Alt plus a number?
+
+The numbers count down the tool rail, starting at **1**, over the windows that exist on the page. In a recording of yours the order is:
+
+| Keys | Window |
+|---|---|
+| <kbd>Alt</kbd>+<kbd>1</kbd> | Recordings |
+| <kbd>Alt</kbd>+<kbd>2</kbd> | Logs |
+| <kbd>Alt</kbd>+<kbd>3</kbd> | Recording details |
+| <kbd>Alt</kbd>+<kbd>4</kbd> | Notes |
+| <kbd>Alt</kbd>+<kbd>5</kbd> | Hierarchy |
+| <kbd>Alt</kbd>+<kbd>6</kbd> | Inspector |
+| <kbd>Alt</kbd>+<kbd>7</kbd> | Materials |
+| <kbd>Alt</kbd>+<kbd>8</kbd> | Textures |
+| <kbd>Alt</kbd>+<kbd>9</kbd> | Geometry |
+| <kbd>Alt</kbd>+<kbd>0</kbd> | Viewpoint |
+
+Raw data has no key here, because only the first ten windows get one. Without a recording open, the Logs, Recording details and Notes windows do not exist and the numbers move up. On a share link, the numbers follow the windows the owner made available. Hover a rail button to see its key.
+
+## In a window
+
+| Where | Keys | Does |
+|---|---|---|
+| A floating window's title bar | <kbd>Alt</kbd>+arrows | Move the window by 16 pixels. |
+| A floating window's title bar | <kbd>Alt</kbd>+<kbd>Shift</kbd>+arrows | Resize the window by 16 pixels. |
+| The dock's left edge | <kbd>←</kbd> and <kbd>→</kbd> | Make the dock wider or narrower. |
+| The timeline rail | <kbd>←</kbd> and <kbd>→</kbd> | Back and forward 1 second, or 5 with <kbd>Shift</kbd>. |
+| The timeline rail | <kbd>Home</kbd> and <kbd>End</kbd> | Start and end. |
+
+<Aside type="note">
+On a share link, a key that would change a setting the owner locked does nothing. The speed keys are inactive when speed is locked, and the seeking keys when seeking is locked. See [viewer settings for visitors](/MoodyBlues_Package/browser/share-settings/).
+</Aside>
+
+<LinkCard title="Tour of the replay viewer" description="Where everything is." href="/MoodyBlues_Package/browser/viewer/" />

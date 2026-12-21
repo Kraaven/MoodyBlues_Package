@@ -1,0 +1,131 @@
+---
+title: Viewer settings for visitors
+description: Choose what visitors of a share link start with, and which settings they cannot change.
+---
+
+import { Aside, Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
+
+Viewer settings decide what a visitor sees when they open your share link, and how much they can change. They never restrict your own view.
+
+## Starting value and lock
+
+Most settings have two parts: a **starting value** and a **lock**.
+
+- The starting value is what the visitor sees when the link opens.
+- The lock, a small padlock beside the setting, decides whether they can change it. Locked, the setting shows its value with a padlock, but the control does nothing and its keyboard shortcut is ignored.
+
+Leave a setting unlocked and visitors can change it freely. Lock it and the link behaves the way you set it up, whatever the visitor presses.
+
+## Where to find them
+
+Open the share dialog for a recording and expand **Viewer settings**. The heading shows a one-line summary, such as *Main camera · 2 locked*. Changes save by themselves, and a small status shows when they have. No button is needed.
+
+Each link has its own settings. A new link starts with the project's defaults, which you edit in the project's settings under **Share defaults**.
+
+| | Applies to | Camera choice | Start time |
+|---|---|---|---|
+| **Link's viewer settings** | That one link | Any camera of the recording | Yes |
+| **Project defaults** | Every link made afterwards | A camera by name, so it works in any scene | No |
+
+Links that already exist keep their own settings when you change the defaults.
+
+Two buttons at the foot of a link's settings move settings between the two:
+
+- **Save as project default** copies this link's settings to the project, for new links.
+- **Reset to project default** replaces this link's settings with the project's. The link itself does not change.
+
+A project with no defaults of its own uses a standard set: the main camera in Follow, the Game look, nothing locked, four windows available and none open at the start.
+
+## Camera
+
+| Setting | Choices | What it does |
+|---|---|---|
+| **Starts on** | **Main camera**, **Free camera**, or any scene camera | The view the recording opens on. Locked, visitors stay on it. |
+| **View** | **1st person**, **Follow** | Whether a scene camera is viewed through its lens or from outside. |
+| **Follow style** | **Behind**, **Front** | The angle of the Follow view. |
+| **Near clip** | A distance, or **Auto** | How close an object can be before it is cut off in 1st person. |
+| **Field of view** | 20 to 90 degrees | How wide the view is. |
+
+To pick a scene camera by name, open the recording first. The settings of a link opened from the recordings list can offer only the main and free cameras. See [cameras and look](/MoodyBlues_Package/browser/cameras/).
+
+## Display
+
+| Setting | Choices | What it does |
+|---|---|---|
+| **Look** | **Game**, **Studio** | The scene as the game drew it, or neutral studio light. |
+| **Grid** | On, off | The ground grid. |
+| **Shadows** | On, off | Realtime shadows. |
+| **Scene lights** | On, off | The lights exported from your scene. |
+| **Camera lines** | On, off | The small outlines drawn at scene cameras. |
+
+Quality is not here. It is each visitor's own device setting, so everyone gets what suits their hardware. See [performance and quality](/MoodyBlues_Package/browser/performance/).
+
+## Playback
+
+| Setting | Choices | What it does |
+|---|---|---|
+| **Start** | **Start at current time**, **From the beginning** | The moment the recording opens at. While you watch your own recording, the first button sets it to where the playhead is. A `?t=` in the link overrides it. |
+| **Speed** | 0.25×, 0.5×, 1×, 2×, 4× | The playback speed. Locked, visitors cannot change it. |
+| **Visitors can jump around the timeline** | Locked, or free | Locked, the timeline only plays and pauses. Scrubbing, log marks, the Logs window rows and the step and skip keys all stop moving the playhead. |
+
+## Panels
+
+Each window has two switches. **Visitors can open** puts its button in the visitors' tool rail. **Open at start** has it already open and docked beside the view when the link opens, in rail order. A window that is not available is absent for visitors, and cannot open at start.
+
+| Window | Available by default |
+|---|---|
+| **Logs** | Yes |
+| **Recording details** | No |
+| **Hierarchy** | Yes |
+| **Inspector** | Yes |
+| **Materials** | No |
+| **Textures** | No |
+| **Geometry** | No |
+| **Viewpoint** | Yes |
+| **Raw data** | No |
+
+The **Recordings** window is never offered to visitors. The **Notes** window follows the **Include notes** switch in the share dialog. See [windows and docking](/MoodyBlues_Package/browser/windows/).
+
+## Interaction
+
+| Setting | What it does |
+|---|---|
+| **Visitors can select objects** | Off, a click selects nothing and the Hierarchy only browses. |
+
+## Recipes
+
+<Tabs>
+  <TabItem label="The player's view only">
+Show the game as the player saw it, and nothing else.
+
+1. **Starts on**: the player's camera. Lock it.
+2. **View**: **1st person**. Lock it.
+3. **Panels**: switch off **Visitors can open** for every window.
+4. **Visitors can select objects**: off.
+
+Visitors can watch, pause and scrub, but they cannot leave the player's eyes.
+  </TabItem>
+  <TabItem label="A clean cinematic link">
+A tidy view for showing off a moment.
+
+1. **Look**: **Game**. Lock it.
+2. **Grid** and **Camera lines**: off. Lock both.
+3. **Starts on**: your best camera, **View**: **Follow**, **Follow style**: **Front**. Lock all three.
+4. **Speed**: 1×. Lock it.
+5. **Panels**: none. **Visitors can select objects**: off.
+  </TabItem>
+  <TabItem label="A bug report for a teammate">
+Land the reader on the problem, with the tools to dig into it.
+
+1. Scrub to the moment before the bug, then press **Start at current time**.
+2. **Panels**: make **Logs**, **Inspector** and **Recording details** available, and set **Logs** to open at start.
+3. Switch on **Include notes** in the share dialog, after you add a note describing what to look for.
+4. **Starts on**: **Free camera**, so the teammate can look around. Lock nothing.
+  </TabItem>
+</Tabs>
+
+<Aside type="tip">
+Found a combination you like? Press **Save as project default** and every new link starts that way.
+</Aside>
+
+<LinkCard title="Share a recording" description="Steps, expiry and what visitors can do." href="/MoodyBlues_Package/browser/sharing/" />

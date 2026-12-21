@@ -1,0 +1,102 @@
+---
+title: Runtime Profiler
+description: See what a recording would miss, why, and how to fix it, while you play in the Editor.
+---
+
+import { Aside, Badge, LinkCard, Steps } from '@astrojs/starlight/components';
+
+The Runtime Profiler watches your game while you play in the Editor and lists everything the replay would get wrong: spawns it cannot show, changes it did not hear about, objects outside the recorded range. Each row says what happened, to which object, and what to do about it.
+
+## Check a scene
+
+<Steps>
+
+1. Open **MoodyBlues > Runtime Profiler**.
+
+2. Check that **Auditing** is on in the toolbar, then press Play.
+
+3. Play as usual, and make sure to trigger the things you care about: spawns, pickups, doors, menus.
+
+4. Select a row to read the details and a suggested fix. **Ping object** shows you the object in the Hierarchy.
+
+5. Start with the errors. When the list says **No problems found**, there is nothing left to fix.
+
+</Steps>
+
+<Aside type="tip">The profiler does not need a recording to be running. It checks spawns, destroys and parents in any scene that has a `MoodyBluesSessionManager`.</Aside>
+
+## Severity
+
+| | Means |
+| --- | --- |
+| <Badge text="Error" variant="danger" /> | The replay is wrong: something is missing, misplaced or in the wrong state. |
+| <Badge text="Warning" variant="caution" /> | Something was not recorded, or was recorded with a loss. Check whether you would notice it. |
+| <Badge text="Info" variant="note" /> | Worth knowing. Often there is nothing to fix. |
+
+## Findings and fixes
+
+### Created and tracking
+
+| Finding | Level | What to do |
+| --- | --- | --- |
+| **Prefab spawn not in the library** | <Badge text="Error" variant="danger" /> | Reference the prefab from a component in the scene and collect prefabs, or add it to **Always include**. See [Prefab library](/MoodyBlues_Package/guides/prefab-library/). |
+| **Object created without the hooks** | <Badge text="Error" variant="danger" /> <Badge text="Warning" variant="caution" /> | Create it from a script whose assembly references MoodyBlues. It is an error if the object is visible, a warning if not. |
+| **Spawn changed shape while being created** | <Badge text="Error" variant="danger" /> | Do not add or remove children in `Awake` or `OnEnable` of a clone. Put them in the prefab. |
+| **ObjectID space exhausted** | <Badge text="Error" variant="danger" /> | Pool objects instead of creating and destroying them without pause. |
+| **Clone of a scene object** | <Badge text="Warning" variant="caution" /> | Make the object a prefab and spawn that. |
+| **Object created in an unsupported way** | <Badge text="Warning" variant="caution" /> | Add a `MoodyBluesRuntimeManager` to the scene. Replace `InstantiateGameObjects` with a prefab spawn. |
+| **Primitive is invisible in the replay** | <Badge text="Info" variant="note" /> | Its movement is recorded, its shape is not. Spawn a prefab with that mesh to see it. |
+| **Untracked object in another scene** | <Badge text="Info" variant="note" /> | Only the scene with the recorder is recorded. Move the object there if it should appear. |
+
+### Hierarchy and state
+
+| Finding | Level | What to do |
+| --- | --- | --- |
+| **Transform replaced** | <Badge text="Error" variant="danger" /> | Adding a UI component at runtime replaces the Transform. Add it in the Editor or in the prefab. |
+| **Reparented without the hooks** | <Badge text="Error" variant="danger" /> <Badge text="Warning" variant="caution" /> | Look for an Inspector UnityEvent, an animation or timeline signal, or a package that made the change. It is an error while recording. |
+| **Active state changed without the hooks** | <Badge text="Error" variant="danger" /> <Badge text="Warning" variant="caution" /> | As above. For a UnityEvent, use [the methods made for it](/MoodyBlues_Package/guides/recording-objects/). |
+| **Destroyed without the hooks** | <Badge text="Warning" variant="caution" /> | As above. |
+| **Parent is not tracked** | <Badge text="Warning" variant="caution" /> | The parent is tagged `EditorOnly`, or the ObjectIDs ran out. |
+| **Parent registered as an empty object** | <Badge text="Info" variant="note" /> | Placement is right. Make the parent a library prefab if you want to see it. |
+| **Delayed destroy ran** | <Badge text="Info" variant="note" /> | Nothing to do. |
+
+### Movement
+
+| Finding | Level | What to do |
+| --- | --- | --- |
+| **Position or scale out of range** | <Badge text="Error" variant="danger" /> | Raise the position range or the maximum scale in the [scene settings](/MoodyBlues_Package/guides/scene-settings/). |
+| **Value outside the recorded range** | <Badge text="Error" variant="danger" /> | As above. |
+| **Replay would drift** | <Badge text="Error" variant="danger" /> | Look for a script that moves the object after the recorder has run in the frame. |
+| **Untracked object is moving** | <Badge text="Warning" variant="caution" /> | It is not in the recorded scene. Move it there, or accept that it does not appear. |
+| **Delta range too tight** | <Badge text="Warning" variant="caution" /> | The replay is right, but the recording is larger than it needs to be. Widen the per-tick ranges. |
+| **Events dropped, resynced** | <Badge text="Warning" variant="caution" /> | The connection could not keep up. The replay corrects itself after a short gap. |
+
+### Setup
+
+| Finding | Level | What to do |
+| --- | --- | --- |
+| **Assembly not hooked** | <Badge text="Info" variant="note" /> | If the assembly spawns, destroys or moves objects you record, add a reference to `MoodyBlues` to it. |
+
+## The toolbar
+
+| Control | Does |
+| --- | --- |
+| **Auditing** | Turns the profiler on and off. When it is off it costs nothing. |
+| **Clear** | Empties the list. |
+| **Clear on Play** | Empties the list each time you press Play. |
+| **Pause on Error** | Pauses the game when a new error appears, so you can look at the moment it happened. |
+| Severity buttons | Show or hide info, warnings and errors. |
+| **Categories** | Choose which kinds of finding are listed. |
+| Search | Filters by message, object path or category. |
+| **Export** | Copies the list or saves it as a text file, for a bug report or a teammate. |
+
+Below the list, a line of numbers shows how many objects are tracked, how many ObjectIDs are used, how much is being sent per second, and how long the recorder and the profiler take per frame.
+
+## Good to know
+
+- **Turn it on before you press Play.** Then it also checks what your scripts do in `Awake`, `OnEnable` and `Start`. Turned on halfway, it takes that moment as its starting point.
+- **It keeps working with the window closed.** Open the window later to read the list.
+- **It is not in your builds.** Neither the window nor its checks exist outside the Editor.
+- **It reports and never repairs.** Your Editor recording shows what a build's recording would show.
+
+<LinkCard title="How the profiler works" description="What it compares, and how it stays cheap." href="/MoodyBlues_Package/reference/profiler/" />

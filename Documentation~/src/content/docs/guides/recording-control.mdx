@@ -1,0 +1,115 @@
+---
+title: Recording from code
+description: Start and stop recordings yourself, name them, and handle headsets and phones.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+By default a scene records from the moment it loads until you stop. Use the API on `MoodyBluesSessionManager.Instance` when you want to decide when a recording starts and ends.
+
+## Recording modes
+
+Set the mode in the scene's [scene settings](/MoodyBlues_Package/guides/scene-settings/).
+
+| Mode | Behaviour | Use it for |
+|---|---|---|
+| **Start Recording on Load** | Recording starts when the scene starts and ends when the recorder is disabled or destroyed, or the game quits | The Editor, desktop builds, and most games |
+| **Custom Recording Control** | Nothing records until your code calls `StartRecording` | Quest, mobile, and games that record one match, one level or one test |
+
+In both modes, a recording also ends when the recorder is disabled or destroyed, and when the game quits. Closing takes up to 2 seconds.
+
+## The API
+
+| Member | What it does |
+|---|---|
+| `StartRecording(Action<bool> onStarted = null)` | Starts a recording. Returns at once. `onStarted` receives `true` when recording has begun |
+| `StopRecording(Action<StopResult> onDone = null)` | Ends the recording and sends what remains. Returns at once. `onDone` receives a `StopResult` |
+| `IsRecording` | `true` from `StartRecording` until the recording ends or fails to start |
+| `SetLabel(string)` | Names the next recording |
+| `AddTag(string)` | Adds a tag to the next recording |
+| `ClearTags()` | Removes all tags |
+
+`onStarted` receives `false` when the connection is not made within 60 seconds, when `StopRecording` cancelled the start, or when a recording is already running.
+
+Time 0 of a recording is the moment it starts. The replay begins with the scene as it is at that moment, so spawns, destroys and movement from before the start are in the replay.
+
+### Example
+
+```cs title="MatchRecorder.cs"
+using MoodyBlues;
+using UnityEngine;
+
+public class MatchRecorder : MonoBehaviour
+{
+    public void BeginMatch(string playerName, string mapName)
+    {
+        var recorder = MoodyBluesSessionManager.Instance;
+        recorder.SetLabel($"{playerName} on {mapName}");
+        recorder.AddTag("ranked");
+
+        recorder.StartRecording(started =>
+        {
+            if (!started) Debug.LogWarning("Not recording this match.");
+        });
+    }
+
+    public void EndMatch()
+    {
+        MoodyBluesSessionManager.Instance.StopRecording(result =>
+        {
+            if (result == StopResult.Incomplete)
+                Debug.LogWarning("The end of the recording may be missing.");
+        });
+    }
+}
+```
+
+You can call `StartRecording` from `Awake` or `Start`. The call waits until the scene has settled, then runs.
+
+## Label and tags
+
+A label and tags appear next to the recording in MoodyBlues, so you can find it later. Set them before `StartRecording`. A value set after the recording has started applies to the next recording.
+
+| | Limit |
+|---|---|
+| Label | 100 characters |
+| Tags | 20 per recording, 40 characters each |
+
+MoodyBlues shortens longer text and drops extra tags, and logs one warning. The game version, platform and Unity version are added for you.
+
+## StopResult
+
+| Value | Meaning |
+|---|---|
+| `Completed` | Everything reached MoodyBlues and was stored |
+| `Incomplete` | The recording ended, but its last part may be missing: the connection was down or closing took too long |
+| `NotRecording` | No recording was running, or it had not finished starting and was cancelled |
+
+You can start a new recording straight away. It does not wait for the previous one to finish closing.
+
+## Headsets and phones
+
+The system can end an app that moves to the background without telling it. Set the mode to **Custom Recording Control**, and stop the recording yourself:
+
+```cs title="PauseHandler.cs"
+void OnApplicationPause(bool paused)
+{
+    if (paused) MoodyBluesSessionManager.Instance.StopRecording();
+}
+```
+
+When the app pauses, MoodyBlues also sends the buffered data at once, for up to half a second. When the app resumes, it checks the connection straight away. In **Start Recording on Load** mode, a recording that cannot be picked up again is replaced by one new recording.
+
+## When the connection drops
+
+A recording survives short network losses.
+
+- MoodyBlues retries for up to 60 seconds, waiting 1, 2, 4 and then 8 seconds between attempts.
+- When the connection returns, the recording carries on. The current state of every object is sent again, so the replay is right from there, even if a moment is missing.
+- If MoodyBlues cannot reconnect, the recording ends with an error in the Console. Everything up to that point is kept.
+- If you call `StopRecording` during a drop, it waits up to 10 seconds for the connection to return, so the recording can end cleanly.
+- If MoodyBlues refuses the recording because of a limit, a full storage quota, a paused project or a suspended account, the recording ends with one warning and does not reconnect.
+
+<Aside type="tip">
+Enter Play mode with the Console open while you test. Every case above writes a line that says what happened.
+</Aside>
