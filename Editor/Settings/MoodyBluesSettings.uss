@@ -1,0 +1,373 @@
+/* Project Settings > MoodyBlues. Colours come from the Editor theme variables so both themes work;
+   the one accent is amber, a darker amber on the light theme. */
+
+.mb-page {
+    max-width: 720px;
+    min-width: 0;
+    padding: 12px 16px 24px 12px;
+    --mb-accent: #f5b544;
+    --mb-hairline: var(--unity-colors-default-border);
+}
+
+.mb-page.mb-light {
+    --mb-accent: #9a5b00;
+}
+
+.mb-page > VisualElement {
+    flex-shrink: 0;
+}
+
+.mb-dim {
+    opacity: 0.7;
+}
+
+.mb-wrap {
+    white-space: normal;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* Header */
+
+.mb-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mb-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-right: 16px;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+}
+
+.mb-status {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.mb-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border-width: 2px;
+    border-color: var(--unity-colors-default-text);
+    margin-right: 7px;
+    flex-shrink: 0;
+}
+
+.mb-dot--ready {
+    background-color: var(--mb-accent);
+    border-color: var(--mb-accent);
+}
+
+.mb-dot--attention {
+    border-color: var(--mb-accent);
+}
+
+.mb-status-text {
+    -unity-font-style: bold;
+}
+
+.mb-meta {
+    flex-direction: row;
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.mb-meta-item {
+    margin-right: 18px;
+}
+
+.mb-narrow .mb-meta {
+    flex-direction: column;
+}
+
+/* Sections */
+
+.mb-section {
+    margin-top: 12px;
+    padding: 8px 12px 10px 12px;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: var(--mb-hairline);
+}
+
+.mb-section-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 22px;
+    margin-bottom: 2px;
+}
+
+.mb-section-title {
+    flex-shrink: 0;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    font-size: 11px;
+    opacity: 0.8;
+    margin-right: 10px;
+}
+
+.mb-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 24px;
+    margin-top: 3px;
+}
+
+.mb-row Button {
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+.mb-key-name {
+    width: 84px;
+    -unity-font-style: bold;
+    flex-shrink: 0;
+}
+
+.mb-key-mask {
+    width: 96px;
+    flex-shrink: 0;
+    -unity-font-style: normal;
+}
+
+.mb-key-status {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    align-items: flex-start;
+    margin-right: 6px;
+}
+
+.mb-key-status-below {
+    display: none;
+    flex-direction: row;
+    margin-left: 0;
+    margin-bottom: 2px;
+}
+
+.mb-narrow .mb-key-status {
+    display: none;
+}
+
+.mb-narrow .mb-key-status-below {
+    display: flex;
+}
+
+.mb-narrow .mb-detail,
+.mb-narrow .mb-editor {
+    margin-left: 0;
+}
+
+.mb-narrow .mb-key-name {
+    width: 76px;
+}
+
+.mb-narrow .mb-key-mask {
+    width: 84px;
+    flex-grow: 1;
+}
+
+.mb-narrow .mb-row,
+.mb-narrow .mb-scene-row,
+.mb-narrow .mb-tool-row {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.mb-narrow .mb-row Button,
+.mb-narrow .mb-scene-row Button,
+.mb-narrow .mb-tool-row Button {
+    align-self: flex-start;
+    margin-bottom: 3px;
+}
+
+.mb-narrow .mb-saved-text,
+.mb-narrow .mb-saved {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.mb-narrow .mb-saved Button {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.mb-narrow .mb-scene-status,
+.mb-narrow .mb-tool-text,
+.mb-narrow .mb-saved-text,
+.mb-narrow .mb-git {
+    flex-basis: auto;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.mb-narrow .mb-key-line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mb-git {
+    flex-direction: row;
+    flex-shrink: 1;
+    margin-left: 8px;
+}
+
+.mb-mark {
+    width: 14px;
+    flex-shrink: 0;
+    -unity-font-style: bold;
+    color: var(--mb-accent);
+}
+
+.mb-detail {
+    margin-left: 84px;
+    margin-top: 1px;
+    margin-bottom: 2px;
+    opacity: 0.8;
+    white-space: normal;
+}
+
+.mb-editor {
+    margin: 4px 0 4px 84px;
+    padding: 6px 8px 8px 8px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: var(--mb-hairline);
+}
+
+.mb-editor TextField {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.mb-editor-buttons {
+    flex-direction: row;
+    margin-top: 4px;
+}
+
+.mb-editor-buttons Button {
+    margin-left: 0;
+    margin-right: 6px;
+    margin-top: 2px;
+}
+
+.mb-error {
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-top: 4px;
+}
+
+.mb-saved {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-top-color: var(--mb-hairline);
+}
+
+.mb-saved-text {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 6px;
+}
+
+/* This scene */
+
+.mb-scene-name {
+    -unity-font-style: bold;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.mb-scene-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.mb-scene-status {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 6px;
+}
+
+.mb-help {
+    margin-top: 6px;
+    white-space: normal;
+    opacity: 0.7;
+}
+
+/* Foldouts */
+
+.mb-foldouts {
+    margin-top: 12px;
+}
+
+.mb-foldout {
+    margin-top: 4px;
+}
+
+.mb-foldout-body {
+    margin: 2px 0 6px 14px;
+}
+
+.mb-tool-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 3px;
+}
+
+.mb-tool-row Button {
+    width: 180px;
+    margin-left: 0;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.mb-tool-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    white-space: normal;
+    opacity: 0.8;
+}
+
+.mb-toggle-row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 3px;
+}
+
+.mb-toggle-row Toggle {
+    margin-left: 0;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+
+.mb-toggle-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    white-space: normal;
+}

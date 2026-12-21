@@ -1,0 +1,27 @@
+{
+  "name": "com.kraaven.moodyblues",
+  "displayName": "MoodyBlues",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "description": "Records your Unity play sessions and streams them to MoodyBlues, so you can scrub through them as a 3D replay in the browser.",
+  "documentationUrl": "https://kraaven.github.io/MoodyBlues_Package/",
+  "license": "MIT",
+  "author": {
+    "name": "Kraaven"
+  },
+  "keywords": [
+    "recording",
+    "replay",
+    "playtest",
+    "analytics"
+  ],
+  "dependencies": {
+    "com.unity.burst": "2.0.0",
+    "com.unity.collections": "6.6.0",
+    "com.unity.nuget.mono-cecil": "1.11.6",
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}

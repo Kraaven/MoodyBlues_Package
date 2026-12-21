@@ -1,0 +1,55 @@
+/* The dashboard's palette: warm graphite and one amber accent. */
+:root {
+  --sl-font: 'Inter Variable';
+  --sl-color-accent-low: #3a2a0f;
+  --sl-color-accent: #f5b544;
+  --sl-color-accent-high: #ffd48a;
+  --sl-color-white: #efece6;
+  --sl-color-gray-1: #dedad2;
+  --sl-color-gray-2: #b4b0a8;
+  --sl-color-gray-3: #8f8b83;
+  --sl-color-gray-4: #5a5853;
+  --sl-color-gray-5: #383836;
+  --sl-color-gray-6: #2a2a29;
+  --sl-color-gray-7: #232322;
+  --sl-color-black: #1b1b1a;
+  --sl-color-text-invert: #1f1a12;
+  --sl-color-backdrop-overlay: rgb(27 27 26 / 0.7);
+  /* Notes and tips use the accent, not Starlight's blue and purple. */
+  --sl-color-blue-low: var(--sl-color-accent-low);
+  --sl-color-blue: var(--sl-color-accent);
+  --sl-color-blue-high: var(--sl-color-accent-high);
+  --sl-color-purple-low: var(--sl-color-accent-low);
+  --sl-color-purple: var(--sl-color-accent);
+  --sl-color-purple-high: var(--sl-color-accent-high);
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #fbe6bd;
+  --sl-color-accent: #8a5200;
+  --sl-color-accent-high: #5c3700;
+  --sl-color-white: #1b1b1a;
+  --sl-color-gray-1: #2a2a29;
+  --sl-color-gray-2: #3f3d39;
+  --sl-color-gray-3: #5f5c55;
+  --sl-color-gray-4: #8f8b83;
+  --sl-color-gray-5: #c9c4ba;
+  --sl-color-gray-6: #ebe7df;
+  --sl-color-gray-7: #f4f1ea;
+  --sl-color-black: #fbf9f5;
+  --sl-color-text-invert: #fbf9f5;
+  --sl-color-backdrop-overlay: rgb(90 86 78 / 0.5);
+}
+
+h1,
+h2,
+h3,
+h4,
+.site-title {
+  font-family: 'Space Grotesk Variable', var(--__sl-font);
+  letter-spacing: -0.01em;
+}
+
+.site-title img {
+  height: 1.75rem;
+}

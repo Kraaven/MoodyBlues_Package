@@ -1,0 +1,24 @@
+{
+    "name": "MoodyBlues.Installer",
+    "rootNamespace": "MoodyBlues.Installer",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!MOODYBLUES_UNITYGLTF"
+    ],
+    "versionDefines": [
+        {
+            "name": "org.khronos.unitygltf",
+            "expression": "2.25.1",
+            "define": "MOODYBLUES_UNITYGLTF"
+        }
+    ],
+    "noEngineReferences": false
+}

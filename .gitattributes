@@ -1,0 +1,2 @@
+# Unity installs this package with plain git, so it must never use Git LFS.
+* text=auto eol=lf
