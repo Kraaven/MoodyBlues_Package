@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -9,7 +10,8 @@ namespace MoodyBlues.EditorTools
     /// <summary>
     /// Before a Player build, for every recorded scene in the build (wire-protocol.md Section 13.3):
     /// - scenes with Export Scene on Build are exported in the Editor and uploaded, with the upload
-    ///   key, if the backend lacks that version (the upload finishes after the build returns);
+    ///   key, if the backend lacks that version (the upload finishes after the build returns; in
+    ///   batch mode the build waits for it, up to <see cref="BatchUploadLimit"/>);
     /// - scenes with export switched off get a warning.
     ///
     /// Nothing here can fail the build. A failed export, or a missing upload key, only warns, and
@@ -21,13 +23,16 @@ namespace MoodyBlues.EditorTools
     /// </summary>
     public sealed class MoodyBluesBuildExport : IPreprocessBuildWithReport
     {
+        /// <summary>The longest a batch mode build waits for its scene uploads.</summary>
+        private static readonly TimeSpan BatchUploadLimit = TimeSpan.FromMinutes(10);
+
         public int callbackOrder => 0;
 
         public void OnPreprocessBuild(BuildReport report)
         {
             try
             {
-                Run();
+                Run(report.summary.platform);
             }
             catch (Exception ex)
             {
@@ -35,10 +40,19 @@ namespace MoodyBlues.EditorTools
             }
         }
 
-        private static void Run()
+        internal static void WarnIfCannotRecord(BuildTarget target)
+        {
+            if (target == BuildTarget.WebGL)
+            {
+                Debug.LogWarning("MoodyBlues: WebGL builds cannot record, so this build records nothing.");
+            }
+        }
+
+        private static void Run(BuildTarget target)
         {
             List<string> scenes = MoodyBluesSceneExport.FindRecorderScenesInBuild();
             if (scenes.Count == 0) return;
+            WarnIfCannotRecord(target);
 
             if (!MoodyBluesProjectSettings.TryGetRecordConnection(out _, out string connectionError))
             {
@@ -64,7 +78,7 @@ namespace MoodyBlues.EditorTools
 
             if (toExport.Count == 0) return;
 
-            bool canUpload = MoodyBluesUploadKey.TryGetConnection(out _, out string uploadError);
+            bool canUpload = MoodyBluesUploadKey.TryGetConnection(out MoodyBluesConnection upload, out string uploadError);
             if (!canUpload)
             {
                 // Exports are still made and saved; Upload Pending Exports sends them once the key is set.
@@ -81,7 +95,9 @@ namespace MoodyBlues.EditorTools
                 if (saved != null) exported.Add(saved);
             }, "Build-time scene export");
 
-            if (exported.Count > 0 && canUpload) MoodyBluesSceneExport.UploadInBackground(exported);
+            if (exported.Count == 0 || !canUpload) return;
+            if (Application.isBatchMode) MoodyBluesSceneExport.UploadAndWait(exported, upload, BatchUploadLimit);
+            else MoodyBluesSceneExport.UploadInBackground(exported);
         }
     }
 }

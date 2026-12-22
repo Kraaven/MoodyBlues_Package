@@ -16,6 +16,7 @@ namespace MoodyBlues.EditorTools
     ///
     /// - <see cref="CollectNow"/>, the Collect Prefabs button and menu item: creates and links the
     ///   library when the scene has none (Undo-able, marks the scene dirty, never saves it);
+    ///   (the recorder prefab does the same when it is added, see <see cref="MoodyBluesRecorderPrefab"/>);
     /// - <see cref="UpdateLinked"/>, for the automatic triggers (entering Play, saving a scene,
     ///   pre-build): only ever rewrites an ALREADY linked asset. They never touch a scene, so a
     ///   scene without a library gets one warning, naming the fix, and nothing else.
@@ -301,7 +302,7 @@ namespace MoodyBlues.EditorTools
             return result;
         }
 
-        private static void WarnIfShared(MoodyBluesPrefabLibrary library)
+        internal static void WarnIfShared(MoodyBluesPrefabLibrary library)
         {
             List<string> users = FindScenesUsing(library);
             if (users.Count < 2) return;

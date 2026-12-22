@@ -12,8 +12,9 @@ namespace MoodyBlues.EditorTools
     /// <summary>
     /// The automatic Collect Prefabs triggers (the button is the manual one): entering Play, saving
     /// a scene, and the pre-build step. They only update a library that is already linked; they never
-    /// modify or save a scene, and a failure only warns, so Play and the build are never blocked.
-    /// See <see cref="MoodyBluesPrefabLibraryService"/>.
+    /// modify or save a scene, and a failure only warns, so Play and the build are never blocked. The
+    /// one exception is the first save of a scene holding the recorder prefab, which creates and links
+    /// its library. See <see cref="MoodyBluesPrefabLibraryService"/>.
     /// </summary>
     [InitializeOnLoad]
     public static class MoodyBluesPrefabLibraryTriggers
@@ -21,7 +22,16 @@ namespace MoodyBlues.EditorTools
         static MoodyBluesPrefabLibraryTriggers()
         {
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            EditorSceneManager.sceneSaving += OnSceneSaving;
             EditorSceneManager.sceneSaved += OnSceneSaved;
+        }
+
+        // Scenes being saved for the first time.
+        private static readonly HashSet<Scene> FirstSaves = new();
+
+        private static void OnSceneSaving(Scene scene, string path)
+        {
+            if (string.IsNullOrEmpty(scene.path)) FirstSaves.Add(scene);
         }
 
         private static void OnPlayModeChanged(PlayModeStateChange change)
@@ -44,7 +54,23 @@ namespace MoodyBlues.EditorTools
 
         private static void OnSceneSaved(Scene scene)
         {
+            bool first = FirstSaves.Remove(scene);
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
+            try
+            {
+                // Saved again so the link is in the file.
+                if (first && MoodyBluesRecorderPrefab.LinkOnFirstSave(scene))
+                {
+                    EditorSceneManager.SaveScene(scene);
+                    return; // that save ran the update below
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"MoodyBlues: could not create the prefab library of '{scene.name}' - {ex.Message}");
+            }
+
             AfterSave(scene);
         }
 

@@ -9,7 +9,7 @@ By default a scene records from the moment it loads until you stop. Use the API 
 
 ## Recording modes
 
-Set the mode in the scene's [scene settings](/MoodyBlues_Package/guides/scene-settings/).
+Set the mode in the scene's [scene settings](/MoodyBlues_Package/guides/scene-settings/). A recorder without scene settings, such as a freshly added prefab, uses **Start Recording on Load**.
 
 | Mode | Behaviour | Use it for |
 |---|---|---|
@@ -24,12 +24,17 @@ In both modes, a recording also ends when the recorder is disabled or destroyed,
 |---|---|
 | `StartRecording(Action<bool> onStarted = null)` | Starts a recording. Returns at once. `onStarted` receives `true` when recording has begun |
 | `StopRecording(Action<StopResult> onDone = null)` | Ends the recording and sends what remains. Returns at once. `onDone` receives a `StopResult` |
-| `IsRecording` | `true` from `StartRecording` until the recording ends or fails to start |
-| `SetLabel(string)` | Names the next recording |
-| `AddTag(string)` | Adds a tag to the next recording |
+| `IsRecording` | `true` from the moment a start begins until the recording ends or fails to start |
+| `SetLabel(string)` | Names the recordings you start afterwards |
+| `AddTag(string)` | Adds a tag to the recordings you start afterwards |
 | `ClearTags()` | Removes all tags |
 
-`onStarted` receives `false` when the connection is not made within 60 seconds, when `StopRecording` cancelled the start, or when a recording is already running.
+`onStarted` receives `false` when:
+
+- a recording is already running;
+- MoodyBlues refuses the recording, or cannot be reached within 60 seconds;
+- `StopRecording` cancelled the start, or the recorder was disabled or destroyed first;
+- the recorder cannot record: it is disabled, recording is switched off, there is no record key, the build is WebGL, or another recorder is active.
 
 Time 0 of a recording is the moment it starts. The replay begins with the scene as it is at that moment, so spawns, destroys and movement from before the start are in the replay.
 
@@ -64,11 +69,54 @@ public class MatchRecorder : MonoBehaviour
 }
 ```
 
-You can call `StartRecording` from `Awake` or `Start`. The call waits until the scene has settled, then runs.
+You can call `StartRecording` from `Awake` or `Start`. The call waits until the scene has settled, then runs. Until then `IsRecording` is `false`, and `StopRecording` does not cancel it.
+
+### From a button or a trigger
+
+Set the mode to **Custom Recording Control**, then start and stop from your own events. Put this on an object with a trigger collider, or point a UI button's **On Click** at `StartMatch` and `StopMatch`.
+
+```cs title="RecordingZone.cs"
+using MoodyBlues;
+using UnityEngine;
+
+public class RecordingZone : MonoBehaviour
+{
+    public void StartMatch()
+    {
+        var recorder = MoodyBluesSessionManager.Instance;
+        if (recorder == null || recorder.IsRecording) return;
+
+        recorder.SetLabel("Arena run"); // before StartRecording
+        recorder.StartRecording();
+    }
+
+    public void StopMatch()
+    {
+        var recorder = MoodyBluesSessionManager.Instance;
+        if (recorder != null) recorder.StopRecording();
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player")) StartMatch();
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player")) StopMatch();
+    }
+}
+```
 
 ## Label and tags
 
-A label and tags appear next to the recording in MoodyBlues, so you can find it later. Set them before `StartRecording`. A value set after the recording has started applies to the next recording.
+A label and tags appear next to the recording in MoodyBlues, so you can find it later.
+
+<Aside type="caution">
+Set the label and tags **before** `StartRecording`. They are read when the recording starts, so a change made afterwards does not reach the running recording. They stay set for later recordings until you change them.
+</Aside>
+
+In **Start Recording on Load** mode, set them in `Awake` or `Start`.
 
 | | Limit |
 |---|---|
@@ -105,10 +153,14 @@ When the app pauses, MoodyBlues also sends the buffered data at once, for up to 
 A recording survives short network losses.
 
 - MoodyBlues retries for up to 60 seconds, waiting 1, 2, 4 and then 8 seconds between attempts.
-- When the connection returns, the recording carries on. The current state of every object is sent again, so the replay is right from there, even if a moment is missing.
+- When the connection returns, the recording carries on. Everything that changed during the recording is sent again, so the replay is right from there, even if a moment is missing.
 - If MoodyBlues cannot reconnect, the recording ends with an error in the Console. Everything up to that point is kept.
 - If you call `StopRecording` during a drop, it waits up to 10 seconds for the connection to return, so the recording can end cleanly.
 - If MoodyBlues refuses the recording because of a limit, a full storage quota, a paused project or a suspended account, the recording ends with one warning and does not reconnect.
+
+## One recorder at a time
+
+Only one recorder is active. A recorder in a second loaded scene does nothing and says so in the Console; it takes over if the first is destroyed. `MoodyBluesSessionManager.Instance` is the active one. A normal scene change needs nothing from you: the new scene's recorder takes over.
 
 <Aside type="tip">
 Enter Play mode with the Console open while you test. Every case above writes a line that says what happened.

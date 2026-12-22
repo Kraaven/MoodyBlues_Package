@@ -14,6 +14,7 @@ import { Aside } from '@astrojs/starlight/components';
 | UnityGLTF | Installed with the package, after a prompt, to export scenes |
 | Account | A MoodyBlues account and a project |
 | Platforms | The Editor, and builds for every platform except WebGL. WebGL builds cannot record |
+| Render pipeline | The Universal Render Pipeline (URP) is the one tested. Post-processing is exported for URP only |
 
 ## What is not recorded
 
@@ -29,8 +30,21 @@ Most gaps have a direct fix. The Runtime Profiler lists every case it detects wh
 | Call `GameObject.InstantiateGameObjects` | Nothing is recorded | Spawn a library prefab with `Instantiate` |
 | Add or remove children of a clone while it is being created, for example in `Awake` | Only the clone's root is tracked | Put the children in the prefab, or spawn them as separate prefabs |
 | Create objects in code that cannot see MoodyBlues, such as a package or plugin | Not recorded | [Reference MoodyBlues from your assembly](/MoodyBlues_Package/guides/recording-objects/#reference-moodyblues-from-your-assemblies), or call `MoodyBluesObjects` yourself |
-| Create objects in another loaded scene | Only the scene with the recorder is replayed | Move the objects into the recorded scene |
+| Load scenes additively | One scene is recorded: the active recorder's own. Objects in the other scenes are not exported or tracked, and a second recorder waits. A library prefab spawned from any scene is still recorded | Move the objects into the recorded scene |
+| Keep objects across scene changes with `DontDestroyOnLoad` | The next scene's recording does not contain them | Spawn them from a library prefab in each scene that needs them |
 | Have more than 65,535 objects in a scene | The scene is not recorded | Split the scene or reduce its object count |
+
+### Visuals and sound
+
+| What the game has | What happens | What to do instead |
+|---|---|---|
+| Particle systems, trail renderers and line renderers | Not drawn in the replay. Their objects still move | Use mesh objects for anything the replay has to show |
+| Sprites and UI | Not drawn in the replay | |
+| Terrain | Not exported | Use a mesh for ground that has to appear |
+| Audio | Not recorded | Mark the moment with a [log](/MoodyBlues_Package/guides/logs/) |
+| Changes to lights, materials or `Renderer.enabled` while playing | The replay keeps them as they were when the scene was uploaded | To show and hide something, use `SetActive` |
+| A renderer disabled in the saved scene or prefab | Its mesh is left out, even if you enable it while playing | Keep it enabled and deactivate the GameObject |
+| An `LODGroup` | Only LOD0 is exported and shown, at every distance | |
 
 ### Movement and hierarchy
 

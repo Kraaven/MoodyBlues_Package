@@ -10,6 +10,7 @@ namespace MoodyBlues.EditorTools
     /// <summary>
     /// MoodyBlues > Set Up This Scene: puts a MoodyBluesSessionManager and a MoodyBluesRuntimeManager into the
     /// scene if it lacks them, on one object as in the sample scenes, and collects the scene's prefab library.
+    /// A scene with neither gets an instance of the recorder prefab (see <see cref="MoodyBluesRecorderPrefab"/>).
     /// Running it again changes nothing.
     /// </summary>
     public static class MoodyBluesSceneSetup
@@ -28,6 +29,19 @@ namespace MoodyBlues.EditorTools
             MoodyBluesRuntimeManager runtime = Find<MoodyBluesRuntimeManager>(scene);
 
             GameObject host = session != null ? session.gameObject : runtime != null ? runtime.gameObject : null;
+            if (host == null && MoodyBluesRecorderPrefab.Load() is GameObject prefab && prefab != null)
+            {
+                host = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                host.name = HostName;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(host);
+                Undo.RegisterCreatedObjectUndo(host, "Create " + HostName);
+                session = host.GetComponent<MoodyBluesSessionManager>();
+                runtime = host.GetComponent<MoodyBluesRuntimeManager>();
+                done.Add($"created '{HostName}' from the recorder prefab");
+                done.Add("added MoodyBluesSessionManager");
+                done.Add("added MoodyBluesRuntimeManager");
+            }
+
             if (host == null)
             {
                 host = new GameObject(HostName);
@@ -55,7 +69,7 @@ namespace MoodyBlues.EditorTools
             bool createdLibrary = false;
             if (string.IsNullOrEmpty(scene.path))
             {
-                library = "the prefab library was not collected because the scene is not saved yet (save it, then use MoodyBlues > Collect Prefabs)";
+                library = "the prefab library was not collected because the scene is not saved yet (save it, then use MoodyBlues > Collect Prefabs; with the recorder prefab, the first save does it)";
             }
             else
             {

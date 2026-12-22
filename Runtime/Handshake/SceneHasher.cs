@@ -45,11 +45,11 @@ namespace MoodyBlues
     {
         /// <summary>
         /// Version of what the scene export contains. Folded into the scene hash so that a client
-        /// whose export gained data (v2: lightmaps, lighting extras, MOODYBLUES_scene; v3: shadow flags, subtractive shadow settings) produces new scene
+        /// whose export gained data (v2: lightmaps, lighting extras, MOODYBLUES_scene; v3: shadow flags, subtractive shadow settings; v4: disabled renderers and lower LOD levels left out) produces new scene
         /// versions instead of matching the older, poorer GLB the backend holds for an unchanged scene.
         /// Bump it whenever the export's content changes.
         /// </summary>
-        public const int ExportFormatVersion = 3;
+        public const int ExportFormatVersion = 4;
 
         private const int TransformByteCount = 40; // 3 + 4 + 3 floats
 

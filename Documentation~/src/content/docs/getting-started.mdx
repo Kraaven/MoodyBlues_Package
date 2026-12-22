@@ -40,7 +40,12 @@ This page takes you from an empty project to a replay you can watch in the brows
 
 5. **Set up the scene.**
 
-   Open the scene you want to record and choose **MoodyBlues > Set Up This Scene**. It adds the recorder to the scene and gathers the prefabs your game can spawn.
+   Open the scene you want to record and add the recorder in either of these ways:
+
+   - Drag **MoodyBlues Recorder** from **Packages/MoodyBlues/Prefabs** in the Project window into the scene.
+   - Or choose **MoodyBlues > Set Up This Scene**.
+
+   Both add the recorder and gather the prefabs your game can spawn. In a scene that has never been saved, the prefabs are gathered when you first save it. Use one recorder per scene.
 
 6. **Save the scene.**
 
@@ -52,7 +57,7 @@ This page takes you from an empty project to a replay you can watch in the brows
 
 8. **Press Play.**
 
-   Play the scene in the Editor, or run a build. Recording starts when the scene loads and ends when you stop.
+   Play the scene in the Editor, or run a build. Recording starts when the scene loads and ends when you stop. To choose when it starts and ends, [control recording from code](/MoodyBlues_Package/guides/recording-control/).
 
 9. **Watch the replay.**
 
@@ -68,6 +73,7 @@ The setup page in MoodyBlues ticks off the connection, scene and first recording
 
 <CardGrid>
   <LinkCard title="What gets recorded" description="What works by itself, and how to record the rest." href="/MoodyBlues_Package/guides/recording-objects/" />
+  <LinkCard title="Record from code" description="Start and stop recordings when you choose." href="/MoodyBlues_Package/guides/recording-control/" />
   <LinkCard title="Mark moments with logs" description="One line of code puts a marker on the timeline." href="/MoodyBlues_Package/guides/logs/" />
   <LinkCard title="Tour the replay viewer" description="Windows, cameras and the timeline." href="/MoodyBlues_Package/browser/viewer/" />
   <LinkCard title="Something looks wrong" description="Find out why, usually with the Runtime Profiler." href="/MoodyBlues_Package/troubleshooting/" />

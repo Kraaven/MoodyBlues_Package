@@ -858,7 +858,8 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
                 Quaternion rot = t.localRotation;
                 Vector3 scale = t.localScale;
 
-                bool outOfRange = !Serializer.FitsTruePosition(pos) || !Serializer.FitsTrueScale(scale);
+                bool outOfRange = (!Serializer.FitsTruePosition(pos) || !Serializer.FitsTrueScale(scale)) &&
+                                  !MoodyBluesSessionManager.IsScreenSpaceUi(t);
                 if (outOfRange && !info.OutOfRange) ReportOutOfRange(id, t, pos, scale);
                 info.OutOfRange = outOfRange;
 

@@ -39,16 +39,17 @@ UnityGLTF installs from GitHub with Git. Check that Git is installed and on your
 Check these in order:
 
 1. **MoodyBlues > Settings** shows the record key as working.
-2. The scene has a recorder. Choose **MoodyBlues > Set Up This Scene**.
+2. The scene has a recorder. Drag **MoodyBlues Recorder** from **Packages/MoodyBlues/Prefabs** into it, or choose **MoodyBlues > Set Up This Scene**.
 3. **Recording Enabled** is on in the scene's [scene settings](/MoodyBlues_Package/guides/scene-settings/), if the scene has one.
 4. The recording mode is **Start Recording on Load**, or your code calls `StartRecording`. See [recording from code](/MoodyBlues_Package/guides/recording-control/).
 5. Your project is not paused and your account is under its limits. **Recording and usage** in the project's settings shows them.
+6. No recorder from another loaded scene is already active. Only one records at a time, and the Console names both.
 </details>
 
 <details>
 <summary>A build does not record</summary>
 
-Builds carry the record key that was set when you made the build. Add the key under **MoodyBlues > Settings** and build again. A build made without a key warns about it in the Console. WebGL builds cannot record.
+Builds carry the record key that was set when you made the build. Add the key under **MoodyBlues > Settings** and build again. A build made without a key warns about it in the Console. The key is also left out when no scene in the build has a recorder with **Recording Enabled** on, so a recorder that only arrives at run time (from code or an AssetBundle) is not enough. WebGL builds cannot record.
 </details>
 
 ## Recordings
@@ -94,7 +95,7 @@ Open the recording. The message says why. Choose **Rebuild replay** to try again
 <details>
 <summary>An object is missing from the replay</summary>
 
-The object was most likely spawned from a prefab that is not in the [prefab library](/MoodyBlues_Package/guides/prefab-library/), or by code that MoodyBlues cannot see. See [recording objects](/MoodyBlues_Package/guides/recording-objects/) and [limits](/MoodyBlues_Package/limits/).
+The object was most likely spawned from a prefab that is not in the [prefab library](/MoodyBlues_Package/guides/prefab-library/), or by code that MoodyBlues cannot see. A mesh is also missing when its renderer was disabled in the saved scene or prefab, or when it belongs to a lower LOD level. See [recording objects](/MoodyBlues_Package/guides/recording-objects/) and [limits](/MoodyBlues_Package/limits/).
 </details>
 
 <details>

@@ -7,7 +7,7 @@ using UnityEditor;
 namespace MoodyBlues
 {
     /// <summary>
-    /// Holds the current scene's stable, backend-facing SceneId (see wire-protocol.md Section 13). This is
+    /// Holds a scene's stable, backend-facing SceneId (see wire-protocol.md Section 13). This is
     /// Unity's own scene-asset GUID, so it never needs manual bookkeeping. In the Editor (including
     /// Play Mode) it's resolved live via AssetDatabase; in a built Player it's read from the
     /// BakedSceneId component that SceneIdentityBuildProcessor stamps into the scene at build time.
@@ -17,17 +17,20 @@ namespace MoodyBlues
         /// <summary>Test seam: stands in for the scene asset's GUID, which a scene created in code does not have.</summary>
         internal static string OverrideForTests;
 
-        public static string GetCurrentSceneId()
+        /// <summary>The SceneId of a loaded scene (the recorder's own, which need not be the active one), or null.</summary>
+        public static string GetSceneId(Scene scene)
         {
             if (!string.IsNullOrEmpty(OverrideForTests)) return OverrideForTests;
 
 #if UNITY_EDITOR
-            string path = SceneManager.GetActiveScene().path;
-            string guid = AssetDatabase.AssetPathToGUID(path);
+            string guid = AssetDatabase.AssetPathToGUID(scene.path);
             if (!string.IsNullOrEmpty(guid)) return guid;
 #endif
-            BakedSceneId baked = Object.FindAnyObjectByType<BakedSceneId>();
-            if (baked != null && !string.IsNullOrEmpty(baked.SceneId)) return baked.SceneId;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                BakedSceneId baked = root.GetComponentInChildren<BakedSceneId>(true);
+                if (baked != null && !string.IsNullOrEmpty(baked.SceneId)) return baked.SceneId;
+            }
 
             Debug.LogError(
                 "SceneIdentity: could not resolve a SceneId. Outside the Editor this requires a " +

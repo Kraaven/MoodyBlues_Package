@@ -43,6 +43,8 @@ namespace MoodyBlues
             Current = job;
             try
             {
+                job.LeaveOutMeshes();
+
                 var exporter = new GLTFSceneExporter(CollectExportRoots(scene, ids), new ExportContext(settings));
                 byte[] glb = exporter.SaveGLBToByteArray(scene.name);
 
@@ -51,6 +53,7 @@ namespace MoodyBlues
             finally
             {
                 Current = null;
+                job.RestoreMeshes();
                 job.DestroyTemporaryTextures();
                 DestroySettings(settings);
             }
@@ -65,6 +68,7 @@ namespace MoodyBlues
             foreach (GLTFExportPlugin p in settings.ExportPlugins)
             {
                 if (p is ObjectIdExportPlugin found) plugin = found;
+                if (p is LodsExport) p.Enabled = false; // only LOD0 is exported (LeaveOutMeshes)
             }
 
             if (plugin == null)
@@ -119,6 +123,7 @@ namespace MoodyBlues
             private readonly IReadOnlyDictionary<Transform, ushort> _ids;
             private readonly Dictionary<Transform, int> _cameraIndices;
             private readonly List<Texture2D> _temporaryTextures = new();
+            private readonly Dictionary<Renderer, Material[]> _leftOut = new();
 
             public ExportJob(Scene scene, IReadOnlyDictionary<Transform, ushort> ids)
             {
@@ -154,6 +159,51 @@ namespace MoodyBlues
             }
 
             public bool ShouldExport(Transform t) => t != null && _ids.ContainsKey(t);
+
+            /// <summary>
+            /// Keeps the meshes of disabled renderers, and of LOD levels below the first, out of the GLB; their
+            /// nodes stay, with their ObjectIDs and children. UnityGLTF skips a renderer without materials, so
+            /// they are taken off for the length of the export (ExportDisabledGameObjects, which inactive objects
+            /// need, would otherwise export disabled renderers too).
+            /// </summary>
+            public void LeaveOutMeshes()
+            {
+                var shown = new HashSet<Renderer>();
+                var lower = new HashSet<Renderer>();
+                foreach (Transform t in _ids.Keys)
+                {
+                    // A disabled LODGroup does not switch anything: every level is drawn.
+                    if (t == null || !t.TryGetComponent(out LODGroup group) || !group.enabled) continue;
+
+                    LOD[] lods = group.GetLODs();
+                    for (int i = 0; i < lods.Length; i++)
+                    {
+                        foreach (Renderer r in lods[i].renderers)
+                        {
+                            if (r != null) (i == 0 ? shown : lower).Add(r);
+                        }
+                    }
+                }
+
+                foreach (Transform t in _ids.Keys)
+                {
+                    if (t == null || !t.TryGetComponent(out Renderer renderer)) continue;
+                    if (!(renderer is MeshRenderer || renderer is SkinnedMeshRenderer)) continue;
+                    if (renderer.enabled && (shown.Contains(renderer) || !lower.Contains(renderer))) continue;
+
+                    _leftOut.Add(renderer, renderer.sharedMaterials);
+                    renderer.sharedMaterials = System.Array.Empty<Material>();
+                }
+            }
+
+            public void RestoreMeshes()
+            {
+                foreach (KeyValuePair<Renderer, Material[]> pair in _leftOut)
+                {
+                    if (pair.Key != null) pair.Key.sharedMaterials = pair.Value;
+                }
+                _leftOut.Clear();
+            }
 
             /// <summary>Adds the MOODYBLUES_scene extension and its lightmap textures to the glTF root.</summary>
             public void AfterSceneExport(GLTFSceneExporter exporter, GLTFRoot root)
@@ -195,7 +245,7 @@ namespace MoodyBlues
                 {
                     extras["camera"] = new JObject { ["index"] = cameraIndex, ["tag"] = t.gameObject.tag };
                 }
-                SceneLookExporter.AddNodeExtras(t, extras);
+                SceneLookExporter.AddNodeExtras(t, extras, hasMesh: !(t.TryGetComponent(out Renderer r) && _leftOut.ContainsKey(r)));
                 node.Extras = extras;
             }
 

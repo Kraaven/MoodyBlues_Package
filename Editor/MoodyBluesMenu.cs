@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using MoodyBlues.EditorCore;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -46,7 +47,7 @@ namespace MoodyBlues.EditorTools
                 return;
             }
 
-            if (!MoodyBluesSceneExport.IsRecorderScene(active.path))
+            if (!MoodyBluesRecorderScenes.IsRecorderScene(active.path))
             {
                 EditorUtility.DisplayDialog(Title, $"'{active.name}' has no MoodyBluesSessionManager, so it is not recorded.", "OK");
                 return;

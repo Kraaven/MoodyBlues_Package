@@ -57,7 +57,7 @@ A difference has to fit a small range to be small. Usually it does. When somethi
 | Ordinary movement | A difference |
 | Too large for a difference | The full value |
 | Moved while it was hidden | The full value, when it is shown again |
-| Something was lost on the way | The full value of every object |
+| Something was lost on the way | The full value of everything that changed in this recording |
 | Beyond the widest range | The nearest possible value, counted as a **hard clamp** in the recording's details |
 
 Rotation has a finer choice. A turn around one axis fits in 2 bytes, any other in 3. The recorder encodes both, decodes both, and keeps the more accurate, choosing the smaller on a tie.
@@ -87,8 +87,8 @@ Events wait in a buffer that is allocated once, at least 1 MB, and written over 
 | What happens | What the recorder does |
 | --- | --- |
 | The connection is slow | Events wait in the buffer |
-| The buffer fills up | Events are dropped and counted, and every object's full state is sent when there is room |
-| The connection drops | It tries again for 60 seconds, then sends the full state and carries on in the same recording |
+| The buffer fills up | Events are dropped and counted, and everything that changed is sent in full when there is room |
+| The connection drops | It tries again for 60 seconds, then sends everything that changed in full and carries on in the same recording |
 | The game is paused | A sign of life goes out every 5 seconds of real time |
 | The game crashes | Everything that had arrived is kept, and the recording is marked as not ended cleanly |
 

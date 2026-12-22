@@ -76,6 +76,7 @@ namespace MoodyBlues
 
         /// <summary>
         /// Serializes the best-fit event into destination (at least Serializer.MaxEventSize long).
+        /// SendTrue writes the changed properties as absolute values.
         /// Relies on data.SendTrue/PositionChanged/RotationChanged/ScaleChanged already being
         /// computed by the caller. The returned result carries the new baseline to store.
         /// </summary>
@@ -91,8 +92,9 @@ namespace MoodyBlues
 
             if (data.SendTrue)
             {
+                if (!data.PositionChanged && !data.RotationChanged && !data.ScaleChanged) return result;
                 result.BytesWritten = SerializeTrueForProperties(
-                    objectId, data, position: true, rotation: true, scale: true, destination);
+                    objectId, data, data.PositionChanged, data.RotationChanged, data.ScaleChanged, destination);
             }
             else
             {
@@ -102,9 +104,10 @@ namespace MoodyBlues
 
             if (result.BytesWritten <= 0) return result;
 
+            // Only what was sent: an unchanged value outside the range never reaches the receiver.
             result.HardClamped =
-                !Serializer.FitsTruePosition(data.currentPosition) ||
-                !Serializer.FitsTrueScale(data.currentScale);
+                (data.PositionChanged && !Serializer.FitsTruePosition(data.currentPosition)) ||
+                (data.ScaleChanged && !Serializer.FitsTrueScale(data.currentScale));
 
             // Decode the bytes we just wrote and apply them exactly as the receiver will. Doing it
             // this way -- rather than recomputing the rounded values independently -- makes it

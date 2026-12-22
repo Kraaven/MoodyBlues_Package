@@ -76,7 +76,32 @@ namespace MoodyBlues
         [Range(1f, 120f)]
         private float captureHz = DefaultCaptureHz;
 
+        /// <summary>
+        /// The active recorder. Only one scene is recorded at a time: a recorder that wakes while
+        /// another is active waits, doing nothing, and takes over when that one is destroyed.
+        /// </summary>
         public static MoodyBluesSessionManager Instance { get; private set; }
+
+        // Initialized recorders waiting for the active one to be destroyed, oldest first. A scene
+        // change can run the new scene's Awake before the old scene's OnDestroy, so a second
+        // recorder walks its scene in Awake like any other and only holds back.
+        private static readonly List<MoodyBluesSessionManager> Waiting = new();
+        private bool _waiting;
+        private bool _startOnNextTick;
+
+        /// <summary>Test seam: pretend to be (or not be) a WebGL player.</summary>
+        internal static bool? WebGlForTests;
+        private static bool _warnedWebGl;
+
+        private static bool IsWebGl => WebGlForTests ?? Application.platform == RuntimePlatform.WebGLPlayer;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+            Waiting.Clear();
+            _warnedWebGl = false;
+        }
 
         // ---- Identity -------------------------------------------------------------------------
         // Maintained synchronously, so every lookup works the instant RegisterTransform returns --
@@ -167,8 +192,6 @@ namespace MoodyBlues
 
         private void Awake()
         {
-            Instance = this;
-
             if (config == null)
             {
                 // No scene config: record with the defaults. Each recorded scene used to need one;
@@ -183,22 +206,38 @@ namespace MoodyBlues
                 // Recording switched off for this build: stay completely inert. No scene walk, no
                 // native allocations, no backend calls. Teardown is still safe to reach
                 // afterwards -- every step of it is guarded.
-                _inert = true;
-                enabled = false;
+                BecomeInert();
+                return;
+            }
+
+            if (IsWebGl)
+            {
+                if (!_warnedWebGl)
+                {
+                    _warnedWebGl = true;
+                    Debug.LogWarning("MoodyBlues: WebGL builds cannot record, so nothing is recorded.");
+                }
+                BecomeInert();
                 return;
             }
 
             if (!MoodyBluesProjectSettings.TryGetRecordConnection(out _connection, out string connectionError))
             {
                 Debug.LogWarning($"MoodyBluesSessionManager on '{name}': {connectionError} This scene is not recorded.");
-                _inert = true;
-                enabled = false;
+                BecomeInert();
                 return;
             }
 
-            // Ranges have to be in place before anything is encoded, and before the scene walk
-            // below seeds the baselines the dispatcher will quantize against.
-            config.ApplyQuantizationRanges();
+            _waiting = Instance != null && !Instance._inert;
+            if (!_waiting)
+            {
+                Instance = this;
+
+                // Ranges have to be in place before anything is encoded, and before the scene walk
+                // below seeds the baselines the dispatcher will quantize against. They are global,
+                // so a waiting recorder applies its own only when it takes over.
+                config.ApplyQuantizationRanges();
+            }
 
             _transforms = new TransformAccessArray(InitialCapacity);
             _states = new NativeList<TrackedState>(InitialCapacity, Allocator.Persistent);
@@ -208,13 +247,13 @@ namespace MoodyBlues
 
             if (!TryInitializeScene())
             {
-                _inert = true;
-                enabled = false;
+                BecomeInert();
                 return;
             }
 
+            if (_waiting) Waiting.Add(this);
 #if UNITY_EDITOR
-            MoodyBluesAudit.NotifySessionReady(this);
+            else MoodyBluesAudit.NotifySessionReady(this);
 #endif
 
             // Separate component so the capture tick and the auto start still run after every
@@ -224,6 +263,28 @@ namespace MoodyBlues
             driver.Bind(this);
         }
 
+        /// <summary>Records nothing for the rest of this component's life.</summary>
+        private void BecomeInert()
+        {
+            _inert = true;
+            _waiting = false;
+            if (Instance == null) Instance = this; // so StartRecording through Instance says why
+            enabled = false;
+        }
+
+        /// <summary>The active recorder is gone: this waiting one takes its place.</summary>
+        private void TakeOver()
+        {
+            _waiting = false;
+            Instance = this;
+            config.ApplyQuantizationRanges();
+#if UNITY_EDITOR
+            MoodyBluesAudit.NotifySessionReady(this);
+#endif
+            // Started from the next tick: in a scene unload this recorder may be destroyed too.
+            _startOnNextTick = _startReached && config.RecordingMode == RecordingMode.StartOnLoad;
+        }
+
         /// <summary>
         /// Walks the scene, assigns every ObjectID, and captures the load-time state and the scene
         /// hash, all in the same instant: the first Awake, so before any game script ran. False
@@ -231,15 +292,15 @@ namespace MoodyBlues
         /// </summary>
         private bool TryInitializeScene()
         {
-            _sceneId = SceneIdentity.GetCurrentSceneId();
+            Scene scene = gameObject.scene;
+            _sceneName = scene.name;
+            _sceneId = SceneIdentity.GetSceneId(scene);
             if (string.IsNullOrEmpty(_sceneId))
             {
                 // Already logged by SceneIdentity. Without a scene ID the backend cannot file
                 // anything, so behave as if recording were switched off.
                 return false;
             }
-
-            Scene scene = SceneManager.GetActiveScene();
 
             // The prefab library is walked from the prefab assets, as if the templates sat under
             // RuntimeManager/PrefabInstanceLibrary (the editor export builds them for real).
@@ -284,7 +345,13 @@ namespace MoodyBlues
         /// </summary>
         internal void Tick()
         {
-            if (_inert || !isActiveAndEnabled) return;
+            if (_inert || _waiting || !isActiveAndEnabled) return;
+
+            if (_startOnNextTick)
+            {
+                _startOnNextTick = false;
+                if (_phase == RecordingPhase.Idle) StartRecording();
+            }
 
             MoodyBluesLog.DrainOffThreadQueue(this);
             UpdateRecordingLifecycle();
@@ -368,10 +435,10 @@ namespace MoodyBlues
                 ResendSessionState(DataStreamer);
 
                 Debug.LogWarning(
-                    $"MoodyBluesSessionManager: re-sending the session state and absolute transforms for " +
-                    $"{_transforms.length} object(s) because events were dropped or the connection was re-established.");
+                    "MoodyBluesSessionManager: re-sending the session state and the absolute transforms of " +
+                    "everything that changed in this recording, because events were dropped or the connection was re-established.");
                 Audit(AuditCategory.Tracking, AuditSeverity.Warning, "tracking:resync",
-                    $"Resync (events dropped or reconnected); re-sent session state and absolute transforms for {_transforms.length} object(s).");
+                    "Resync (events dropped or reconnected); re-sent session state and the absolute transforms of everything changed.");
             }
 
             if (RunDiffJob())
@@ -422,7 +489,16 @@ namespace MoodyBlues
             for (int i = 0; i < count; i++)
             {
                 SampledTransform sample = _sampled[i];
-                if (!_forceAbsoluteThisTick && !sample.AnythingChanged) continue;
+                ushort objectId = _objectIds[i];
+
+                // A resync repeats what this recording ever sent or saw change, even if it is back
+                // to where it started (the event that said so may be the one that was lost).
+                // Anything else is still as the export or the spawn describes it, and is left
+                // alone: re-sending it would clamp a value outside the wire ranges.
+                int changed = sample.ChangedMask;
+                if (_forceAbsoluteThisTick) changed |= _sentProperties[objectId];
+                if (changed == 0) continue;
+                _sentProperties[objectId] |= (byte)changed;
 
                 if (!timeStampSentThisTick)
                 {
@@ -434,15 +510,15 @@ namespace MoodyBlues
 
                 var data = new TransformData
                 {
-                    ObjectId = _objectIds[i],
+                    ObjectId = objectId,
 
                     // Absolute when recovering from dropped events: the receiver's baseline for
                     // this object is unknown, so a delta against our own baseline would be wrong.
                     SendTrue = _forceAbsoluteThisTick,
 
-                    PositionChanged = sample.PositionChanged,
-                    RotationChanged = sample.RotationChanged,
-                    ScaleChanged = sample.ScaleChanged,
+                    PositionChanged = (changed & SampledTransform.PositionChangedBit) != 0,
+                    RotationChanged = (changed & SampledTransform.RotationChangedBit) != 0,
+                    ScaleChanged = (changed & SampledTransform.ScaleChangedBit) != 0,
                     currentPosition = sample.Position,
                     currentRotation = sample.Rotation,
                     currentScale = sample.Scale,
@@ -454,7 +530,7 @@ namespace MoodyBlues
                 TransformEncodeResult encoded = DataStreamer.EnqueueTransform(data);
                 if (!encoded.Wrote) continue;
 
-                AccumulateEncodeDiagnostics(encoded, _objectIds[i]);
+                AccumulateEncodeDiagnostics(encoded, objectId);
 
                 _states[i] = TrackedState.From(encoded);
             }
@@ -696,9 +772,10 @@ namespace MoodyBlues
         }
 
         /// <summary>
-        /// Sends <paramref name="current"/> as an absolute transform and returns the baseline the
-        /// receiver now holds. <paramref name="previous"/> is what it held before; it is returned
-        /// unchanged, and <paramref name="wrote"/> is false, if nothing could be written.
+        /// Sends the properties of <paramref name="current"/> that differ from
+        /// <paramref name="previous"/> (what the receiver held before) as absolute values and returns
+        /// the baseline the receiver now holds. Unchanged properties are not sent, so one outside the
+        /// wire ranges is not clamped. <paramref name="wrote"/> is false if nothing was written.
         /// </summary>
         private TrackedState SendAbsolute(MoodyBluesStreamer streamer, ushort id, in TrackedState current, in TrackedState previous, out bool wrote)
         {
@@ -706,9 +783,9 @@ namespace MoodyBlues
             {
                 ObjectId = id,
                 SendTrue = true,
-                PositionChanged = true,
-                RotationChanged = true,
-                ScaleChanged = true,
+                PositionChanged = TransformEventDispatcher.HasPositionChanged(current.LastSentPosition, previous.LastSentPosition),
+                RotationChanged = TransformEventDispatcher.HasRotationChanged(current.LastSentRotation, previous.LastSentRotation),
+                ScaleChanged = TransformEventDispatcher.HasScaleChanged(current.LastSentScale, previous.LastSentScale),
                 currentPosition = current.LastSentPosition,
                 currentRotation = current.LastSentRotation,
                 currentScale = current.LastSentScale,
@@ -725,9 +802,22 @@ namespace MoodyBlues
             wrote = encoded.Wrote;
             if (!wrote) return previous;
 
+            NoteSent(id,
+                (data.PositionChanged ? SampledTransform.PositionChangedBit : 0) |
+                (data.RotationChanged ? SampledTransform.RotationChangedBit : 0) |
+                (data.ScaleChanged ? SampledTransform.ScaleChangedBit : 0));
             AccumulateEncodeDiagnostics(encoded, id);
             return TrackedState.From(encoded);
         }
+
+        private const int AllTransformBits =
+            SampledTransform.PositionChangedBit | SampledTransform.RotationChangedBit | SampledTransform.ScaleChangedBit;
+
+        // Per ObjectID: which of position/rotation/scale this recording has sent or seen change
+        // (SampledTransform bits). What a resync repeats. Indexed directly, so the tick never allocates.
+        private readonly byte[] _sentProperties = new byte[ushort.MaxValue + 1];
+
+        private void NoteSent(ushort id, int bits) => _sentProperties[id] |= (byte)bits;
 
         /// <summary>
         /// Sets an object's delta baseline, whether it is in the capture set yet or still pending
@@ -924,7 +1014,9 @@ namespace MoodyBlues
                 _rotationWidenCount++;
             }
 
-            if (encoded.HardClamped)
+            // A screen-space canvas is laid out in pixels, far past the position range on any
+            // screen. The replay does not draw it, so that is not worth an error.
+            if (encoded.HardClamped && !(TryGetTransform(objectId, out Transform clamped) && IsScreenSpaceUi(clamped)))
             {
                 _hardClampCount++;
                 if (!_warnedHardClamp)
@@ -939,6 +1031,13 @@ namespace MoodyBlues
                         "Raise positionRange/scaleMax on MoodyBluesClientConfig. Reported once per recording.");
                 }
             }
+        }
+
+        internal static bool IsScreenSpaceUi(Transform t)
+        {
+            if (!(t is RectTransform)) return false;
+            Canvas canvas = t.GetComponentInParent<Canvas>(true);
+            return canvas != null && canvas.rootCanvas.renderMode != RenderMode.WorldSpace;
         }
 
         /// <summary>
@@ -972,6 +1071,7 @@ namespace MoodyBlues
                 ? streamer.EnqueueReparentObject(id, 0, t.position, t.rotation, t.lossyScale, stampTime)
                 : streamer.EnqueueReparentObject(id, parentId, t.localPosition, t.localRotation, t.localScale, stampTime);
 
+            NoteSent(id, AllTransformBits); // a reparent always carries the whole pose
             AccumulateEncodeDiagnostics(encoded, id);
             return world ? TrackedState.FromTransform(t) : TrackedState.From(encoded);
         }
@@ -983,6 +1083,7 @@ namespace MoodyBlues
         /// </summary>
         internal void OnSpawnEncoded(ushort rootId, in TransformEncodeResult encoded, bool worldPose = false)
         {
+            NoteSent(rootId, AllTransformBits);
             AccumulateEncodeDiagnostics(encoded, rootId);
 
             // A world pose was sent for an object the receiver holds at the scene root: the baseline
@@ -1017,6 +1118,7 @@ namespace MoodyBlues
         {
             StopRecordingImmediate(Serializer.SessionEndReason.SceneUnloaded);
             _inert = true;
+            Waiting.Remove(this);
 
             _idByTransform.Clear();
             _transformById.Clear();
@@ -1032,7 +1134,14 @@ namespace MoodyBlues
                 _defaultConfig = null;
             }
 
-            if (Instance == this) Instance = null;
+            if (Instance != this) return;
+            Instance = null;
+            Waiting.RemoveAll(w => w == null);
+            if (Waiting.Count == 0) return;
+
+            MoodyBluesSessionManager next = Waiting[0];
+            Waiting.RemoveAt(0);
+            next.TakeOver();
         }
 
         /// <summary>

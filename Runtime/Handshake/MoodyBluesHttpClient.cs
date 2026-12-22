@@ -23,6 +23,14 @@ namespace MoodyBlues
 
         private static readonly int[] BackoffMillis = { 1000, 2000, 4000, 8000 };
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// Set while the Editor waits for an upload in batch mode: requests and retry delays then block the
+        /// main thread and complete at once, and a request still running at this time is aborted.
+        /// </summary>
+        internal static DateTime? BlockingUntilUtc;
+#endif
+
         /// <summary>Adds the key header, if there is a key.</summary>
         public static void SetKey(UnityWebRequest request, string key)
         {
@@ -121,7 +129,7 @@ namespace MoodyBlues
                         return null;
                     }
 
-                    await Task.Delay(delay);
+                    await DelayAsync(delay);
                 }
             }
             catch (Exception ex)
@@ -157,12 +165,40 @@ namespace MoodyBlues
 
         private static string Truncate(string text, int max) => text.Length <= max ? text : text.Substring(0, max) + "...";
 
+        private static Task DelayAsync(int millis)
+        {
+#if UNITY_EDITOR
+            if (BlockingUntilUtc != null)
+            {
+                System.Threading.Thread.Sleep(millis);
+                return Task.CompletedTask;
+            }
+#endif
+            return Task.Delay(millis);
+        }
+
         /// <summary>Sends the request and completes when it is done, on the main thread.</summary>
         public static Task SendAsync(UnityWebRequest request)
         {
             MoodyBluesNetworkGuard.Check(new Uri(request.url));
             var tcs = new TaskCompletionSource<bool>();
             UnityWebRequestAsyncOperation op = request.SendWebRequest();
+#if UNITY_EDITOR
+            if (BlockingUntilUtc is DateTime until)
+            {
+                bool aborted = false;
+                while (!op.isDone)
+                {
+                    if (!aborted && DateTime.UtcNow > until)
+                    {
+                        request.Abort();
+                        aborted = true;
+                    }
+                    System.Threading.Thread.Sleep(10);
+                }
+                return Task.CompletedTask;
+            }
+#endif
             op.completed += _ => tcs.TrySetResult(true);
             return tcs.Task;
         }

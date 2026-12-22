@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace MoodyBlues
 {
@@ -70,6 +69,7 @@ namespace MoodyBlues
         private bool _startReached;
         private readonly List<Action> _callsBeforeStart = new();
         private string _sceneId;
+        private string _sceneName;
         private string _sceneHash;
         /// <summary>
         /// Every object tracked when Start ran, as the scene export describes it. The snapshot
@@ -117,6 +117,13 @@ namespace MoodyBlues
                 // Called before the tick driver's Start, which runs after every other script's
                 // Start (see MoodyBluesTickDriver): recording waits until the scene has settled.
                 _callsBeforeStart.Add(() => StartRecording(onStarted));
+                return;
+            }
+
+            if (_waiting)
+            {
+                Debug.LogError("MoodyBluesSessionManager.StartRecording: another recorder is active, and only one scene is recorded at a time.");
+                InvokeCallback(onStarted, false);
                 return;
             }
 
@@ -215,9 +222,17 @@ namespace MoodyBlues
             if (_startReached) return;
             _startReached = true;
 
+            if (_waiting && Instance != null)
+            {
+                Debug.LogWarning(
+                    $"MoodyBlues: the recorder '{name}' in scene '{_sceneName}' is inactive because '{Instance.name}' in scene " +
+                    $"'{Instance._sceneName}' is already recording. Only one scene is recorded at a time; this one takes over " +
+                    "if that one is destroyed.");
+            }
+
             RunCallsBeforeStart();
 
-            if (!_inert && config.RecordingMode == RecordingMode.StartOnLoad && _phase == RecordingPhase.Idle)
+            if (!_inert && !_waiting && config.RecordingMode == RecordingMode.StartOnLoad && _phase == RecordingPhase.Idle)
             {
                 StartRecording();
             }
@@ -527,6 +542,7 @@ namespace MoodyBlues
             _sessionReparented.Clear();
             _sessionDeleted.Clear();
             _sessionVisibility.Clear();
+            Array.Clear(_sentProperties, 0, _sentProperties.Length);
         }
 
         // ---- Start-of-recording snapshot ------------------------------------------------------
@@ -765,6 +781,7 @@ namespace MoodyBlues
                     encoded = streamer.EnqueueInstantiateObject(id, templateId, parentId, t.localPosition, t.localRotation, t.localScale, stampTime: false);
                 }
 
+                NoteSent(id, AllTransformBits);
                 AccumulateEncodeDiagnostics(encoded, id);
 
                 emittedSpawns.Add(id);
@@ -918,7 +935,7 @@ namespace MoodyBlues
         private void WarnSceneMissing()
         {
             Debug.LogWarning(
-                $"MoodyBluesSessionManager: the server has no copy of this version of scene '{SceneManager.GetActiveScene().name}'. " +
+                $"MoodyBluesSessionManager: the server has no copy of this version of scene '{_sceneName}'. " +
                 "Upload it from the Unity Editor (MoodyBlues > Upload Pending Exports, or build with the upload key configured). " +
                 "This recording is kept and replays once the scene arrives.");
         }

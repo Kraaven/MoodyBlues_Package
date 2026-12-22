@@ -53,7 +53,7 @@ namespace MoodyBlues
         /// Adds static, lightmap and lightBake to a node's extras. static is Editor-only because the
         /// static flags do not exist in a Player; lightBake works everywhere.
         /// </summary>
-        public static void AddNodeExtras(Transform t, JObject extras)
+        public static void AddNodeExtras(Transform t, JObject extras, bool hasMesh = true)
         {
 #if UNITY_EDITOR
             if (UnityEditor.GameObjectUtility.AreStaticEditorFlagsSet(t.gameObject, UnityEditor.StaticEditorFlags.ContributeGI))
@@ -63,14 +63,14 @@ namespace MoodyBlues
 #endif
 
             // Only what differs from Unity's defaults (casting On, receiving on) is written.
-            if (t.TryGetComponent(out Renderer renderer))
+            if (hasMesh && t.TryGetComponent(out Renderer renderer))
             {
                 string casting = SceneLookMath.ShadowCastingName(renderer.shadowCastingMode);
                 if (casting != null) extras["shadowCasting"] = casting;
                 if (!renderer.receiveShadows) extras["receiveShadows"] = false;
             }
 
-            if (t.TryGetComponent(out MeshRenderer meshRenderer) &&
+            if (hasMesh && t.TryGetComponent(out MeshRenderer meshRenderer) &&
                 meshRenderer.lightmapIndex >= 0 && meshRenderer.lightmapIndex < FirstInvalidLightmapIndex &&
                 meshRenderer.lightmapIndex < LightmapSettings.lightmaps.Length)
             {

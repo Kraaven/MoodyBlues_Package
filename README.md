@@ -24,7 +24,7 @@ MoodyBlues records your Unity play sessions and streams them to the MoodyBlues s
 ## Set up in 4 steps
 
 1. **Add your keys.** Open **MoodyBlues > Settings** and click **Add** beside each key to paste it from your project's page in the dashboard.
-2. **Set up the scene.** Open your scene and choose **MoodyBlues > Set Up This Scene**.
+2. **Set up the scene.** Open your scene, then drag **MoodyBlues Recorder** from **Packages/MoodyBlues/Prefabs** into it, or choose **MoodyBlues > Set Up This Scene**. Save the scene.
 3. **Upload the scene.** Choose **MoodyBlues > Export This Scene**. Do this again whenever you change the scene.
 4. **Play.** Press Play or make a build. Recordings appear in the dashboard.
 

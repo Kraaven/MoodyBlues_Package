@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using MoodyBlues.EditorCore;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -56,38 +57,6 @@ namespace MoodyBlues.EditorTools
 
         // ---- Finding recorder scenes ------------------------------------------------------------
 
-        private static string _sessionManagerScriptPath;
-
-        /// <summary>Path of the MoodyBluesSessionManager script, which every recorded scene depends on.</summary>
-        private static string SessionManagerScriptPath
-        {
-            get
-            {
-                if (_sessionManagerScriptPath != null) return _sessionManagerScriptPath;
-
-                foreach (string guid in AssetDatabase.FindAssets($"t:MonoScript {nameof(MoodyBluesSessionManager)}"))
-                {
-                    string path = AssetDatabase.GUIDToAssetPath(guid);
-                    var script = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
-                    if (script != null && script.GetClass() == typeof(MoodyBluesSessionManager))
-                    {
-                        _sessionManagerScriptPath = path;
-                        break;
-                    }
-                }
-
-                return _sessionManagerScriptPath ?? string.Empty;
-            }
-        }
-
-        /// <summary>True if the scene asset contains a MoodyBluesSessionManager (directly or through a prefab).</summary>
-        public static bool IsRecorderScene(string scenePath)
-        {
-            string script = SessionManagerScriptPath;
-            if (string.IsNullOrEmpty(script) || string.IsNullOrEmpty(scenePath)) return false;
-            return Array.IndexOf(AssetDatabase.GetDependencies(scenePath, recursive: true), script) >= 0;
-        }
-
         /// <summary>Every scene under Assets/ that has a recorder.</summary>
         public static List<string> FindRecorderScenesInProject()
         {
@@ -95,7 +64,7 @@ namespace MoodyBlues.EditorTools
             foreach (string guid in AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (IsRecorderScene(path)) result.Add(path);
+                if (MoodyBluesRecorderScenes.IsRecorderScene(path)) result.Add(path);
             }
             result.Sort(StringComparer.Ordinal);
             return result;
@@ -110,25 +79,9 @@ namespace MoodyBlues.EditorTools
             var result = new List<string>();
             foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
             {
-                if (scene.enabled && IsRecorderScene(scene.path)) result.Add(scene.path);
+                if (scene.enabled && MoodyBluesRecorderScenes.IsRecorderScene(scene.path)) result.Add(scene.path);
             }
             return result;
-        }
-
-        /// <summary>
-        /// The config a scene uses, read from its dependencies without opening it. Null if the scene
-        /// references none; the first one if it references several.
-        /// </summary>
-        public static MoodyBluesClientConfig PeekConfig(string scenePath)
-        {
-            foreach (string path in AssetDatabase.GetDependencies(scenePath, recursive: true))
-            {
-                if (AssetDatabase.GetMainAssetTypeAtPath(path) == typeof(MoodyBluesClientConfig))
-                {
-                    return AssetDatabase.LoadAssetAtPath<MoodyBluesClientConfig>(path);
-                }
-            }
-            return null;
         }
 
         private static MoodyBluesClientConfig _defaults;
@@ -136,7 +89,7 @@ namespace MoodyBlues.EditorTools
         /// <summary>The settings a scene records with: its config, or the defaults if it has none.</summary>
         public static MoodyBluesClientConfig PeekSettings(string scenePath)
         {
-            MoodyBluesClientConfig config = PeekConfig(scenePath);
+            MoodyBluesClientConfig config = MoodyBluesRecorderScenes.PeekConfig(scenePath);
             if (config != null) return config;
 
             if (_defaults == null)
@@ -371,17 +324,51 @@ namespace MoodyBlues.EditorTools
         /// </summary>
         public static async void UploadInBackground(IReadOnlyList<SavedExport> exports)
         {
+            if (!MoodyBluesUploadKey.TryGetConnection(out MoodyBluesConnection connection, out string error))
+            {
+                Debug.LogWarning($"MoodyBlues: {exports.Count} scene export(s) not uploaded. {error} Then use MoodyBlues > Upload Pending Exports.");
+                UploadFinished?.Invoke();
+                return;
+            }
+
+            await UploadAllAsync(exports, connection);
+        }
+
+        /// <summary>
+        /// The same upload, finished when this returns, for batch mode: <c>-quit</c> would end the Editor before a
+        /// background upload. Requests are waited for on the main thread, without the player loop their
+        /// continuations would need, and are aborted once <paramref name="limit"/> has passed.
+        /// </summary>
+        internal static void UploadAndWait(IReadOnlyList<SavedExport> exports, MoodyBluesConnection connection, TimeSpan limit)
+        {
+            MoodyBluesHttpClient.BlockingUntilUtc = DateTime.UtcNow + limit;
             try
             {
-                if (!MoodyBluesUploadKey.TryGetConnection(out MoodyBluesConnection connection, out string error))
+                // Every await inside completes at once while BlockingUntilUtc is set.
+                if (!UploadAllAsync(exports, connection).IsCompleted)
                 {
-                    Debug.LogWarning($"MoodyBlues: {exports.Count} scene export(s) not uploaded. {error} Then use MoodyBlues > Upload Pending Exports.");
-                    return;
+                    Debug.LogWarning("MoodyBlues: the scene upload did not finish. Retry with MoodyBlues > Upload Pending Exports.");
                 }
+            }
+            finally
+            {
+                MoodyBluesHttpClient.BlockingUntilUtc = null;
+            }
+        }
 
+        private static async Task UploadAllAsync(IReadOnlyList<SavedExport> exports, MoodyBluesConnection connection)
+        {
+            try
+            {
                 int uploaded = 0, alreadyThere = 0, failed = 0;
                 foreach (SavedExport saved in exports)
                 {
+                    if (DateTime.UtcNow > MoodyBluesHttpClient.BlockingUntilUtc)
+                    {
+                        failed++; // out of time; the export is kept
+                        continue;
+                    }
+
                     switch (await UploadAsync(saved, connection))
                     {
                         case SceneSendResult.Uploaded: uploaded++; break;
@@ -420,7 +407,10 @@ namespace MoodyBlues.EditorTools
                 sceneHash = saved.sceneHash,
             };
 
-            SceneCheckResponse check = await MoodyBluesUploadClient.CheckSceneAsync(connection, request, DateTime.UtcNow + CheckTimeout);
+            DateTime deadline = DateTime.UtcNow + CheckTimeout;
+            if (MoodyBluesHttpClient.BlockingUntilUtc < deadline) deadline = MoodyBluesHttpClient.BlockingUntilUtc.Value;
+
+            SceneCheckResponse check = await MoodyBluesUploadClient.CheckSceneAsync(connection, request, deadline);
             if (check == null)
             {
                 Debug.LogWarning($"MoodyBlues: could not upload '{saved.sceneName}' (the scene check failed; see the error above).");

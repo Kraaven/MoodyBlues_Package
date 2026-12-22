@@ -3,6 +3,7 @@
     "rootNamespace": "MoodyBlues.EditorTools",
     "references": [
         "MoodyBlues",
+        "MoodyBlues.EditorCore",
         "UnityGLTFScripts",
         "GLTFSerialization",
         "UnityGLTF.Plugins",

@@ -13,6 +13,9 @@ namespace MoodyBlues.EditorCore
     /// is closed mid-build, the asset is removed the next time the Editor loads. The folder holds its own
     /// .gitignore that ignores everything in it, so it cannot be committed in the meantime.
     ///
+    /// A build that cannot record gets no key: a WebGL build, or one where no scene has a recorder with
+    /// recording switched on (see <see cref="MoodyBluesRecorderScenes.AnyRecords"/>).
+    ///
     /// The upload key is never read here: it cannot reach a build through this step.
     /// </summary>
     [InitializeOnLoad]
@@ -26,12 +29,28 @@ namespace MoodyBlues.EditorCore
             };
         }
 
+        /// <summary>The scenes of the build being made, noted by <see cref="MoodyBluesBuildScenes"/>.</summary>
+        internal static string[] BuildScenes;
+
         public int callbackOrder => int.MinValue;
 
         public void OnPreprocessBuild(BuildReport report)
         {
             Remove();
+            if (report != null && report.summary.platform == BuildTarget.WebGL) return;
             if (!MoodyBluesProjectSettings.TryGetRecordConnection(out _, out _)) return;
+
+            string[] scenes = BuildScenes;
+            BuildScenes = null;
+            // An empty list builds the open scene, so there is nothing to go by: include the key.
+            if (scenes != null && scenes.Length > 0 && !MoodyBluesRecorderScenes.AnyRecords(scenes))
+            {
+                Debug.Log(
+                    "MoodyBlues: no scene in this build has a recorder with recording switched on, so the record key " +
+                    "is left out. A recorder that only arrives at run time (added from code, an AssetBundle or " +
+                    "Addressables) needs a recorder in a scene of the build list.");
+                return;
+            }
 
             string folder = MoodyBluesProjectSettings.GeneratedFolder;
             AssetDatabase.CreateFolder("Assets", Path.GetFileName(folder));
@@ -68,5 +87,12 @@ namespace MoodyBlues.EditorCore
                 AssetDatabase.Refresh();
             }
         }
+    }
+
+    /// <summary>Notes which scenes a build is made of; the pre-build callbacks are not told.</summary>
+    internal sealed class MoodyBluesBuildScenes : BuildPlayerProcessor
+    {
+        public override void PrepareForBuild(BuildPlayerContext context) =>
+            MoodyBluesBuildKey.BuildScenes = context.BuildPlayerOptions.scenes;
     }
 }
