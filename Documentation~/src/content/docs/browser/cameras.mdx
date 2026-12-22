@@ -1,6 +1,6 @@
 ---
 title: Cameras and look
-description: Fly the free camera, look through your game's cameras, follow an object, and change how the scene is drawn.
+description: Fly the free camera, look through your game's cameras, follow objects, and change how the scene is drawn.
 ---
 
 import { Aside, Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
@@ -15,13 +15,27 @@ The free camera is yours. Drag to orbit, right-drag or <kbd>Shift</kbd>-drag to 
 |---|---|
 | <kbd>A</kbd> | Frames the whole scene. |
 | <kbd>Shift</kbd>+<kbd>F</kbd> | Frames the selected object. |
-| <kbd>Shift</kbd>+<kbd>V</kbd> | Returns to the free camera from any scene camera. |
+| <kbd>Shift</kbd>+<kbd>V</kbd> | Returns to the free camera from any scene camera or Focus object. |
 
 Frame commands fly the camera over about two thirds of a second instead of cutting.
 
-## Scene cameras
+## Focus
 
-Every camera in your Unity scene is exported with it. The **Cameras** list in the Viewpoint window shows them, with the one tagged `MainCamera` first and marked **Main**. A camera that is switched off at the playhead is marked *inactive*.
+The **Focus** section of the Viewpoint window lists what you can look at, in this order:
+
+1. The scene cameras. Every camera in your Unity scene is exported with it. The one tagged `MainCamera` is always shown as **Main Camera**; the others go by their object name. A camera that is switched off at the playhead is marked *inactive*.
+2. The objects tagged `Focus`. They can only be followed. Spawned prefabs with the tag are listed while they exist.
+3. The free camera.
+
+Press <kbd>V</kbd> to step through the cameras and Focus objects, and <kbd>Shift</kbd>+<kbd>V</kbd> for the free camera.
+
+### Focus objects
+
+Give any object, in the scene or in a prefab, the `Focus` tag to make it a follow target. The package adds the tag to your project automatically, and leaves an existing `Focus` tag alone.
+
+Export your scenes again to show Focus objects. The tag is read at export, so a tag set by a script during play is not picked up.
+
+### Cameras
 
 Each camera row has two buttons:
 
@@ -45,7 +59,7 @@ Drag to move the view around the player and scroll to change the distance. After
   </TabItem>
 </Tabs>
 
-Click a camera's name to look at it in **Follow**, or press its **1st person** button. Press <kbd>V</kbd> to jump to the next scene camera, and <kbd>P</kbd> to switch the focused camera between 1st person and Follow.
+Click a camera's name to look at it in **Follow**, or press its **1st person** button. Press <kbd>P</kbd> to switch the focused camera between 1st person and Follow.
 
 Switching from one camera to another is a smooth glide, not a cut.
 
@@ -55,7 +69,7 @@ Scene cameras show up in the 3D view as small frustum outlines, which makes them
 
 ## Follow the selected object
 
-Select any object and press <kbd>F</kbd>, or press **Follow** on the selection card, to keep the view on it as it moves. Press <kbd>F</kbd> again to stop. Following a selected object takes the place of any scene camera. Choosing a scene camera ends it.
+Select any object and press <kbd>F</kbd>, or press **Follow** on the selection card, to keep the view on it as it moves. Press <kbd>F</kbd> again to stop. Following a selected object takes the place of anything chosen under **Focus**. Choosing from that list ends it.
 
 With no recording open, <kbd>F</kbd> frames the selected object instead.
 

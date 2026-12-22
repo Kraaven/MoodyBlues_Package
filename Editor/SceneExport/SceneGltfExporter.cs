@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GLTF.Schema;
+using MoodyBlues.EditorCore;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -221,7 +222,8 @@ namespace MoodyBlues
             /// <summary>
             /// Writes node.extras: objectId, plus isHidden and invertLook when set, plus camera
             /// { index, tag } when the transform has a Camera, plus the lighting extras (static,
-            /// lightmap, lightBake; see <see cref="SceneLookExporter.AddNodeExtras"/>).
+            /// lightmap, lightBake; see <see cref="SceneLookExporter.AddNodeExtras"/>), plus focus when the
+            /// object is tagged <see cref="MoodyBluesFocusTag.Name"/> (the viewer can then follow it).
             /// </summary>
             public void AfterNodeExport(Transform t, Node node)
             {
@@ -245,6 +247,8 @@ namespace MoodyBlues
                 {
                     extras["camera"] = new JObject { ["index"] = cameraIndex, ["tag"] = t.gameObject.tag };
                 }
+                // Not CompareTag: it logs an error when the project does not define the tag.
+                if (t.gameObject.tag == MoodyBluesFocusTag.Name) extras["focus"] = true;
                 SceneLookExporter.AddNodeExtras(t, extras, hasMesh: !(t.TryGetComponent(out Renderer r) && _leftOut.ContainsKey(r)));
                 node.Extras = extras;
             }

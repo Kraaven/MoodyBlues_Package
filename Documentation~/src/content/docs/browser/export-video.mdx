@@ -1,0 +1,45 @@
+---
+title: Export a video
+description: Save part of a recording as a video file, from the camera you are watching through.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+You can save a recording as a video file. Your browser makes it on your own computer, frame by frame, and **nothing is uploaded**.
+
+<Steps>
+
+1. Under **Focus** in the [Viewpoint](/MoodyBlues_Package/browser/windows/#viewpoint) window, choose what to film: a scene camera (**1st person** or **Follow**), a Focus object, or the **Free camera**. You can also follow a selected object.
+2. Open **Export video** in the tool rail. A frame over the 3D view shows exactly what the video will contain.
+3. Choose the quality, the shape and the range.
+4. Press **Export video**, and keep the tab open until it finishes.
+
+</Steps>
+
+The free camera is filmed as a **fixed shot** from where it stands when you press the button, so place it first. The video shows the scene the way the view does, including your grid, camera lines, shadows and look. The selection outline is left out.
+
+## Options
+
+| Option | Choices |
+|---|---|
+| **Quality** | 720p, 1080p, 1440p, 4K, as far as your device can encode them. |
+| **Ratio** | 16:9, 9:16, 1:1, 4:5, 21:9. |
+| **Range** | Type a start and end time, drag the handles, or take them from the playhead. The whole recording until you change it. |
+| **Frame rate** (under **More**) | 30 or 60 frames a second. |
+| **Playback speed** | 0.5×, 1×, 2× or 4×. |
+| **File size** | Smaller, Standard or Best. |
+| **Include overlay** | Adds the scene name, the recording's handle, the time and the timeline with its log marks. Off by default. |
+
+Every video carries the MoodyBlues watermark in its top left corner.
+
+## The file
+
+Videos are MP4 (H.264). A browser that cannot encode H.264 makes a WebM or MP4 with another codec, and the file is named to match. There is no sound. Some browsers ask where to save and write the file as they go. Others build it in memory first and then download it, so very long or large videos may be refused: lower the quality or shorten the range.
+
+<Aside type="note">
+Phones cannot export video. A browser without video encoding says so in the window.
+</Aside>
+
+## Visitors of a share link
+
+Visitors can export only if you switch on **Export video** under **Visitors can** in the link's [viewer settings](/MoodyBlues_Package/browser/share-settings/#visitors-can). It is off by default. Your locks still apply: a locked speed is the video's speed, and if visitors cannot jump around the timeline they can only export the whole recording.

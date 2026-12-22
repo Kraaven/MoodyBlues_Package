@@ -7,6 +7,7 @@
 - Two samples, **The Rising Dungeon** and **Three Islands**, in the Package Manager's Samples tab. Both control their recordings from code.
 - **MoodyBlues Recorder** prefab in `Packages/MoodyBlues/Prefabs`. Dragging it into a saved scene creates and links that scene's prefab library; in an unsaved scene, on first save.
 - A warning when a duplicated scene shares another scene's prefab library.
+- Objects tagged `Focus` can be followed in the web viewer. The tag is added to the project when it is missing. Export a scene again to show them.
 
 ### Changed
 

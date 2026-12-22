@@ -53,6 +53,7 @@ export default defineConfig({
             'browser/cameras',
             'browser/performance',
             'browser/notes',
+            'browser/export-video',
             'browser/sharing',
             'browser/share-settings',
             'browser/shortcuts',
