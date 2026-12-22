@@ -4,7 +4,7 @@ using System.Text;
 
 namespace MoodyBlues.EditorTools.RuntimeProfiler
 {
-    /// <summary>What kind of problem a profiler row is about. Drives the category filters.</summary>
+    /// <summary>What a profiler row is about. Drives the category filters.</summary>
     internal enum ProfilerCategory
     {
         Created,
@@ -21,6 +21,9 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
 
         /// <summary>Project setup: assemblies the hooks do not reach.</summary>
         Setup,
+
+        /// <summary>Streaming starting and stopping. Rows are stored by number: add new categories after this one.</summary>
+        Connection,
     }
 
     /// <summary>One thing the auditor found, before the log groups it.</summary>

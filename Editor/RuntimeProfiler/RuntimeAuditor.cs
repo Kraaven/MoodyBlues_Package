@@ -266,6 +266,13 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
         /// <summary>The recorder's own audit reports. Turns them into findings, and learns what they already cover.</summary>
         public void OnAuditEntry(AuditEntry e)
         {
+            // Not about the scene, and a stop can finish after its recorder is gone: never needs a session.
+            if (e.Category == AuditCategory.Connection)
+            {
+                _sink(ConnectionFinding(e));
+                return;
+            }
+
             if (_session == null) return;
 
             Transform target = TransformOf(e.Target);
@@ -317,6 +324,18 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
                 Recording = Recording,
             });
         }
+
+        internal static Finding ConnectionFinding(AuditEntry e) => new Finding
+        {
+            Category = ProfilerCategory.Connection,
+            Severity = e.Severity,
+            Key = e.Key,
+            Title = ProfilerAdvice.TitleFor(ProfilerCategory.Connection, e.Key),
+            Message = e.Message,
+            ObjectPath = e.ObjectPath,
+            Frame = e.Frame,
+            Recording = true,
+        };
 
         /// <summary>What ObjectEvents did, so the polls can tell hooked changes from bypassed ones.</summary>
         public void OnHook(AuditHook hook, Object target)

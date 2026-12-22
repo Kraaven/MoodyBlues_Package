@@ -4,6 +4,7 @@
 
 ### Added
 
+- Two samples, **The Rising Dungeon** and **Three Islands**, in the Package Manager's Samples tab. Both control their recordings from code.
 - **MoodyBlues Recorder** prefab in `Packages/MoodyBlues/Prefabs`. Dragging it into a saved scene creates and links that scene's prefab library; in an unsaved scene, on first save.
 - A warning when a duplicated scene shares another scene's prefab library.
 
@@ -15,6 +16,7 @@
 - After a reconnect or dropped events, only what changed during the recording is sent again.
 - In batch mode, a build waits for its scene uploads, for at most 10 minutes.
 - The record key is left out of WebGL builds and of builds in which no scene records.
+- Streaming start, stop and delta range notices are Runtime Profiler entries, no longer Console messages.
 
 ### Fixed
 

@@ -17,6 +17,9 @@ namespace MoodyBlues
 
         /// <summary>The recorder's own bookkeeping: clamps, promotions, ID exhaustion, resyncs, structure mismatches.</summary>
         Tracking,
+
+        /// <summary>The stream to the backend opening and closing. Information, not a problem.</summary>
+        Connection,
     }
 
     internal enum AuditSeverity

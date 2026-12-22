@@ -103,6 +103,10 @@ namespace MoodyBlues
         private bool _ready;
         private int _connectCount;
 
+        // True from a successful connect until its end has been reported, so each connection gets
+        // exactly one "closed" entry in the runtime profiler, whichever path ends it.
+        private bool _streaming;
+
         // When the pump's current send started; a send stuck for too long means a dead uplink.
         private DateTime _sendStartedUtc;
 
@@ -241,7 +245,9 @@ namespace MoodyBlues
                 _resyncRequested = true;
             }
 
-            Debug.Log($"MoodyBluesStreamer: connected to {_webSocketUri}, protocol v{Serializer.ProtocolVersion}.");
+            ReportClosed(); // a reconnect after a connection that was lost without a close
+            _streaming = true;
+            Audit("connection:open", $"Connected to {_webSocketUri}, protocol v{Serializer.ProtocolVersion}.");
             SetState(RecordingState.Recording);
             ReceiveLoopAsync();
             return true;
@@ -298,7 +304,23 @@ namespace MoodyBlues
                 return;
             }
 
-            Debug.Log($"MoodyBluesStreamer: server closed the connection ({status?.ToString() ?? "no status"}).");
+            // While stopping, this is the server's answer to our own close: the stop path reports it.
+            if (!_shuttingDown) ReportClosed();
+        }
+
+        private void ReportClosed()
+        {
+            if (!_streaming) return;
+            _streaming = false;
+            Audit("connection:closed", "The connection to the backend was closed: the recording was stopped, or the connection was lost.");
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        private static void Audit(string key, string message)
+        {
+#if UNITY_EDITOR
+            MoodyBluesAudit.Report(AuditCategory.Connection, AuditSeverity.Info, key, message);
+#endif
         }
 
         private static readonly System.Reflection.PropertyInfo HttpStatusProperty =
@@ -327,6 +349,7 @@ namespace MoodyBlues
             if (IsTerminal) return;
             TerminalCloseReason = reason;
             _ready = false;
+            ReportClosed();
             Debug.LogWarning($"MoodyBluesStreamer: {reason}. It will not reconnect; the backend keeps what it received.");
             SetState(RecordingState.Failed);
         }
@@ -798,6 +821,7 @@ namespace MoodyBlues
             }
             finally
             {
+                ReportClosed();
                 SetState(RecordingState.Stopped);
             }
         }
@@ -827,6 +851,7 @@ namespace MoodyBlues
             }
             finally
             {
+                ReportClosed();
                 SetState(RecordingState.Stopped);
             }
         }
@@ -988,6 +1013,7 @@ namespace MoodyBlues
 
             _socket?.Dispose();
             _cts.Dispose();
+            ReportClosed();
             SetState(RecordingState.Stopped);
         }
     }

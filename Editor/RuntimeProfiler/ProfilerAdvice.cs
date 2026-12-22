@@ -28,6 +28,8 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
             if (key.StartsWith("move:range")) return "Position or scale out of range";
             if (key.StartsWith("move:untracked")) return "Untracked object is moving";
             if (key.StartsWith("setup:assembly:")) return "Assembly not hooked";
+            if (key == "connection:open") return "Streaming started";
+            if (key == "connection:closed") return "Streaming stopped";
             return category.ToString();
         }
 
@@ -69,6 +71,8 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
                 return "Only objects in the recorded scene are replayed. Move it there, or accept that it is invisible in the replay.";
             if (key.StartsWith("setup:assembly:"))
                 return "If this assembly creates, destroys or moves recorded objects, add a reference to the MoodyBlues assembly definition so its Instantiate/Destroy/SetActive/SetParent calls are hooked.";
+            if (key.StartsWith("connection:"))
+                return "Nothing to do. A count above one means more than one recording, or a reconnect.";
             return string.Empty;
         }
     }

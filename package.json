@@ -16,6 +16,18 @@
     "playtest",
     "analytics"
   ],
+  "samples": [
+    {
+      "displayName": "The Rising Dungeon",
+      "description": "A new dungeon every run, built around you, that collapses when you take the diamond. Recorded from the button press to your escape. Needs URP and the Input System.",
+      "path": "Samples~/Dungeon"
+    },
+    {
+      "displayName": "Three Islands",
+      "description": "Sail, explore and tinker. Recorded from waking up to going to sleep. Needs URP and the Input System.",
+      "path": "Samples~/Islands"
+    }
+  ],
   "dependencies": {
     "com.unity.burst": "2.0.0",
     "com.unity.collections": "6.6.0",

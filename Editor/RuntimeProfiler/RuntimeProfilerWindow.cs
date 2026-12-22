@@ -144,7 +144,7 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
                 bar.Add(NoShrink(toggle));
             }
 
-            _categories = new ToolbarMenu { text = "Categories", tooltip = "Choose which kinds of problem are listed" };
+            _categories = new ToolbarMenu { text = "Categories", tooltip = "Choose which kinds of finding are listed" };
             bar.Add(NoShrink(_categories));
 
             var search = new ToolbarSearchField();

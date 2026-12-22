@@ -30,6 +30,15 @@ MoodyBlues records your Unity play sessions and streams them to the MoodyBlues s
 
 The [full guide](https://kraaven.github.io/MoodyBlues_Package/getting-started/) explains each step.
 
+## Samples
+
+Import them from the package's **Samples** tab in the Package Manager. Both need a URP project with the Input System.
+
+- **The Rising Dungeon**: a new dungeon every run, which collapses behind you when you take the diamond.
+- **Three Islands**: a sandbox with a ship, recorded from waking up to going to sleep.
+
+[How to play and record them](https://kraaven.github.io/MoodyBlues_Package/guides/samples/)
+
 ## Before you ship a build
 
 - **Do not commit `.env`.** It holds your two keys. MoodyBlues adds it to your `.gitignore`.

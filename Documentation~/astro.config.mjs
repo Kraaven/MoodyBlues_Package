@@ -40,6 +40,7 @@ export default defineConfig({
             'guides/scene-export',
             'guides/runtime-profiler',
             'guides/menu',
+            'guides/samples',
           ],
         },
         {

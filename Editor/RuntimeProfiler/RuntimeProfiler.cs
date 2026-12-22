@@ -161,11 +161,36 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
                     if (Auditing) Start("EnteredPlayMode");
                     break;
                 case PlayModeStateChange.ExitingPlayMode:
+                    bool listen = _running;
                     Stop();
+                    if (listen) ListenForTeardown();
                     SaveLog();
                     _clearedThisPlay = false;
                     break;
+                case PlayModeStateChange.EnteredEditMode:
+                    StopListeningForTeardown();
+                    SaveLog();
+                    break;
             }
+        }
+
+        // The recorder stops its stream from OnApplicationQuit, after the audit has stopped. Keep
+        // taking the connection entries (and nothing of the scene being torn down) until Edit mode.
+        private static void ListenForTeardown()
+        {
+            MoodyBluesAudit.Enabled = true;
+            MoodyBluesAudit.Reported += OnTeardownEntry;
+        }
+
+        private static void StopListeningForTeardown()
+        {
+            MoodyBluesAudit.Reported -= OnTeardownEntry;
+            if (!_running) MoodyBluesAudit.Enabled = false;
+        }
+
+        private static void OnTeardownEntry(AuditEntry e)
+        {
+            if (e.Category == AuditCategory.Connection) OnFinding(RuntimeAuditor.ConnectionFinding(e));
         }
 
         private static void Start(string source)
@@ -177,6 +202,7 @@ namespace MoodyBlues.EditorTools.RuntimeProfiler
             }
 
             FirstStartSource ??= source;
+            StopListeningForTeardown();
             _auditor = new RuntimeAuditor(OnFinding);
             MoodyBluesAudit.Enabled = true;
             MoodyBluesAudit.Reported += _auditor.OnAuditEntry;

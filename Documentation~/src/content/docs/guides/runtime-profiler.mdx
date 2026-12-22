@@ -5,7 +5,7 @@ description: See what a recording would miss, why, and how to fix it, while you 
 
 import { Aside, Badge, LinkCard, Steps } from '@astrojs/starlight/components';
 
-The Runtime Profiler watches your game while you play in the Editor and lists everything the replay would get wrong: spawns it cannot show, changes it did not hear about, objects outside the recorded range. Each row says what happened, to which object, and what to do about it.
+The Runtime Profiler watches your game while you play in the Editor and lists everything the replay would get wrong: spawns it cannot show, changes it did not hear about, objects outside the recorded range. It also notes when streaming starts and stops. Each row says what happened, to which object, and what to do about it.
 
 ## Check a scene
 
@@ -19,7 +19,7 @@ The Runtime Profiler watches your game while you play in the Editor and lists ev
 
 4. Select a row to read the details and a suggested fix. **Ping object** shows you the object in the Hierarchy.
 
-5. Start with the errors. When the list says **No problems found**, there is nothing left to fix.
+5. Start with the errors. When the list says **No problems found**, or only Info rows are left, there is nothing you have to fix.
 
 </Steps>
 
@@ -76,6 +76,13 @@ The Runtime Profiler watches your game while you play in the Editor and lists ev
 | Finding | Level | What to do |
 | --- | --- | --- |
 | **Assembly not hooked** | <Badge text="Info" variant="note" /> | If the assembly spawns, destroys or moves objects you record, add a reference to `MoodyBlues` to it. |
+
+### Connection
+
+| Finding | Level | What to do |
+| --- | --- | --- |
+| **Streaming started** | <Badge text="Info" variant="note" /> | Nothing to do. A count above one means more than one recording, or a reconnect. |
+| **Streaming stopped** | <Badge text="Info" variant="note" /> | Nothing to do. Connection failures are reported in the Console. |
 
 ## The toolbar
 

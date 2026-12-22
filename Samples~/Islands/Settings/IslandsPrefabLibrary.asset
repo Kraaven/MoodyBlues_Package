@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1434ee49d34ca5a647b111cbcfa858, type: 3}
+  m_Name: IslandsPrefabLibrary
+  m_EditorClassIdentifier: MoodyBlues::MoodyBlues.MoodyBluesPrefabLibrary
+  collected: []
+  alwaysInclude:
+  - {fileID: 7576208149035816437, guid: 40eadc2a277d9dc63b4c4e85227e8eff, type: 3}
+  - {fileID: 1618573129693105924, guid: 89b052c3defed2cd3b8ac9af8e03bca0, type: 3}
+  - {fileID: 7859536281162393348, guid: 5d961db10b1bf3196ba8b78efe0c05a1, type: 3}
+  - {fileID: 8051488505047730693, guid: 3caef24ee36d8f89fb7249e34e8a1abd, type: 3}

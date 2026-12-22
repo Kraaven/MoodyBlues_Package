@@ -1,0 +1,58 @@
+---
+title: Samples
+description: Two small games to play, record and study.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+The package comes with two complete small games. Both start and stop their own recordings from code, so each replay covers one run or one day.
+
+| | The Rising Dungeon | Three Islands |
+|---|---|---|
+| What you do | Fetch a diamond from a new dungeon each run, then outrun its collapse | Sail, explore and tinker for as long as you like |
+| What it shows | Hundreds of prefabs spawned while recording | Vehicles, parenting, physics and many small interactions |
+| Recording starts | When you press E at the book | When you wake up |
+| Recording ends | When you escape or are defeated | When you go to sleep |
+| Label | `Dungeon` | `Islands` |
+| Tag | `sample` | `sample` |
+
+## Before you start
+
+- A project that uses the **Universal Render Pipeline** (URP).
+- The **Input System** and **Unity UI** packages, with **Active Input Handling** in Player Settings set to the Input System or to both. New URP projects have all of this.
+
+## Import and play
+
+<Steps>
+
+1. Open **Window > Package Manager** and select **MoodyBlues**.
+
+2. Open the **Samples** tab and press **Import** beside a sample. It is copied to `Assets/Samples/MoodyBlues`.
+
+3. Open the sample's scene, `Dungeon` or `Islands`, and press Play. No account or keys are needed to play.
+
+</Steps>
+
+## Record it
+
+<Steps>
+
+1. Paste your two keys in **MoodyBlues > Settings**. [What the keys do](/MoodyBlues_Package/guides/keys/)
+
+2. With the sample's scene open, choose **MoodyBlues > Export This Scene**. Do this again if you change the scene or its prefabs.
+
+3. Press Play and play a run or a day. The corner of the screen shows whether it is recording.
+
+4. Open your project in MoodyBlues to watch the replay.
+
+</Steps>
+
+<Aside>
+Sound, the on-screen interface, post-processing and screen fades are not part of a replay. [What a replay leaves out](/MoodyBlues_Package/limits/)
+</Aside>
+
+## Read the code
+
+Each sample has a `README.md` that says where to start. `SampleRecording.cs` holds all the recording code and is the part to copy into your own game. [Control recording from code](/MoodyBlues_Package/guides/recording-control/)
+
+The models are by Kay Lousberg and Kenney and are in the public domain (CC0). Each sample's `CREDITS.md` lists them.

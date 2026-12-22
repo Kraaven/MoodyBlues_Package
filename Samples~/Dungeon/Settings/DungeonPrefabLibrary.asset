@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be1434ee49d34ca5a647b111cbcfa858, type: 3}
+  m_Name: DungeonPrefabLibrary
+  m_EditorClassIdentifier: MoodyBlues::MoodyBlues.MoodyBluesPrefabLibrary
+  collected:
+  - {fileID: 3371729110670342357, guid: 09498d31d3cdc0b1ea441ff9672ef9ce, type: 3}
+  - {fileID: 3651998857844887398, guid: 0b40cf8995016647788eddacee1e142e, type: 3}
+  - {fileID: 152173230515299196, guid: 0ccfbdc1835fe142fb7fbe76e125a75c, type: 3}
+  - {fileID: 5807435317564139179, guid: 0da3ffeb1636f26058331d6c5f965710, type: 3}
+  - {fileID: 5874211042396533373, guid: 127cd6068bd3d1dfca120d2188c075fa, type: 3}
+  - {fileID: 1357929660869607224, guid: 1e91ea2758da9e45094fc43840241674, type: 3}
+  - {fileID: 9016850662150112548, guid: 21a86deb6c2c610049816b50b6599443, type: 3}
+  - {fileID: 4747472964797295752, guid: 2cb1b665753c1be8aa5b1efb27b4f8f0, type: 3}
+  - {fileID: 2855322767448610253, guid: 2da6acf423aa0ea1a8f52ccb5e611386, type: 3}
+  - {fileID: 5052524629108256659, guid: 2e7837454de665640ac4646259a093b2, type: 3}
+  - {fileID: 2661148606316707135, guid: 305d92b4d296250038f6643b8508748c, type: 3}
+  - {fileID: 7389657908686662784, guid: 384fb6dadbfd56c63b3f33a3b4c56653, type: 3}
+  - {fileID: 3646444115287531363, guid: 415ca7ce6c579bf198605e937f659fbd, type: 3}
+  - {fileID: 1449371495362111724, guid: 43bfd7d1e6e2a478a8825e2be1826c95, type: 3}
+  - {fileID: 579100385812160856, guid: 49a10ab6e0f8ea5c68b3596149cf679e, type: 3}
+  - {fileID: 2387756108803271343, guid: 4a8d71c9057a586978c88d856532bfee, type: 3}
+  - {fileID: 6619835841019255786, guid: 5694f7c5ea54555e793e6a9fce762bf1, type: 3}
+  - {fileID: 7772370545283692075, guid: 58798cd1937694a77892a17a904234a3, type: 3}
+  - {fileID: 7047414856330724586, guid: 5d04679520fe93197a71dad53f873a2d, type: 3}
+  - {fileID: 6464931794488165190, guid: 61ebb999861f51fb9aa9b3da8acc537a, type: 3}
+  - {fileID: 3792510333266507144, guid: 6b83e44a74cab25259084eafb1687d2c, type: 3}
+  - {fileID: 9012722008703685509, guid: 6f398b9b5df5c63c080913a313eaace3, type: 3}
+  - {fileID: 6860287649076387591, guid: 735cdfb637b2b09cdb482f6331cad707, type: 3}
+  - {fileID: 4439113479231861028, guid: 83ea2a6f486ed890799dfdca83193987, type: 3}
+  - {fileID: 2353208484902982284, guid: 84dab2160f41e7b4d94baa1546c06dec, type: 3}
+  - {fileID: 8627224618733191800, guid: 853eeaee0f0ada4bfb686c38fdf32e89, type: 3}
+  - {fileID: 940558628026041690, guid: 8b24dda62111cd737b723bf8b595585f, type: 3}
+  - {fileID: 109078377244478534, guid: 8cbd805dc86074305b87afb3da7231b6, type: 3}
+  - {fileID: 3495028535269884038, guid: 97e03caafe9579b12be4e03d4686a428, type: 3}
+  - {fileID: 7980691011425844481, guid: a0a006e2ce160c046b4eb84212881e24, type: 3}
+  - {fileID: 4964091387056134474, guid: a0bbdc3427733a8a7a15bdb0257ea4c4, type: 3}
+  - {fileID: 7341723955377331068, guid: b1c363a538d6d749b81b2aaac0282a8f, type: 3}
+  - {fileID: 2236691356053083588, guid: b45a426c79296f88b84bcc682ab68cd4, type: 3}
+  - {fileID: 8151032933815329197, guid: baf7b8e7dbac856e680eb5a614ecf83a, type: 3}
+  - {fileID: 4834617195177436779, guid: c0dd44d90378870a7a551f1b709333a6, type: 3}
+  - {fileID: 8598339613528426170, guid: c35c809d5a09ebcf98e721e4f561d085, type: 3}
+  - {fileID: 5600846150197612462, guid: c63a5e394101d2e268f2c3cc6e6b2636, type: 3}
+  - {fileID: 9065350709919380083, guid: c7b8828eb598a43fa8cb53a32e030981, type: 3}
+  - {fileID: 7691667766605103496, guid: ca966ca6cf99e8415a920c499a70e24d, type: 3}
+  - {fileID: 1822882680261204133, guid: cd8a572b35b4500c69bda61cdaa78408, type: 3}
+  - {fileID: 2678918676202086368, guid: ceabf53ce4c824035851e3d848ddfde2, type: 3}
+  - {fileID: 5107596138185845881, guid: d01f441b53f37bf568c1b4886897b5b4, type: 3}
+  - {fileID: 2064468327094293507, guid: d184489dff6cc0c62bb4e32af6c980ef, type: 3}
+  - {fileID: 8473579075881853184, guid: d2d53697f5aa4bc548691a58bcd0daab, type: 3}
+  - {fileID: 4170237978371436215, guid: d2f623971aece7fbbb9c5526c56d7bf9, type: 3}
+  - {fileID: 9070455721321107706, guid: d6caa67fe0e23708db8cf21290f9c740, type: 3}
+  - {fileID: 5865561223623100417, guid: dac1bd256f20a73b2b7c7cef9a86d399, type: 3}
+  - {fileID: 6836479788120263701, guid: dec11d309be2e0353a8b15a85a82f3ea, type: 3}
+  - {fileID: 2637546464365211025, guid: e27ca2649c00f766b842bd6da98c914b, type: 3}
+  - {fileID: 7383964500991171720, guid: f925a446260daec17af179e6a8ff56cc, type: 3}
+  - {fileID: 6185202597514332649, guid: fb890692bd32a77e4a3ff5842b59f640, type: 3}
+  alwaysInclude: []

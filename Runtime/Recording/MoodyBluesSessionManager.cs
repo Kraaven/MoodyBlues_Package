@@ -999,13 +999,10 @@ namespace MoodyBlues
                 {
                     _warnedPromotion = true;
                     Audit(AuditCategory.Tracking, AuditSeverity.Warning, "tracking:promotion",
-                        "An object moved further in one tick than the delta range covers, so an absolute event was sent. Widen the delta ranges to save bytes.",
+                        "An object moved further in one capture tick than the configured delta range covers, so an absolute event " +
+                        "was sent instead. Correctness is preserved, but widening the delta ranges on MoodyBluesClientConfig will " +
+                        "cut bytes. Reported once per recording; the total is in EndSession.",
                         objectId: objectId);
-                    Debug.LogWarning(
-                        $"MoodyBluesSessionManager: ObjectID {objectId} moved further in one capture tick than the " +
-                        "configured delta range covers, so an absolute event was sent instead. Correctness is " +
-                        "preserved, but widening the delta ranges on MoodyBluesClientConfig will cut bytes. " +
-                        "Reported once per recording; the total is in EndSession.");
                 }
             }
 
